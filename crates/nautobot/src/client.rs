@@ -11,6 +11,7 @@ use crate::graphql::GraphqlApi;
 use crate::ipam::IpamApi;
 use crate::metrics::MetricsApi;
 use crate::object_types::{self, ObjectTypeIndex, ObjectTypes};
+use crate::resource::Resource;
 use crate::status::StatusApi;
 use crate::tenancy::TenancyApi;
 use crate::ui::UiApi;
@@ -134,6 +135,11 @@ impl Client {
     /// access the underlying http client
     pub fn http_client(&self) -> &reqwest::Client {
         &self.http_client
+    }
+
+    /// build a dynamic resource for arbitrary endpoints.
+    pub fn resource(&self, path: impl Into<String>) -> Resource<serde_json::Value> {
+        Resource::dynamic(self.clone(), path)
     }
 
     /// access dcim (Data Center Infrastructure Management) api endpoints
@@ -266,7 +272,7 @@ impl Client {
     }
 
     /// make a get request to the api
-    pub async fn get<T>(&self, path: &str) -> Result<T>
+    pub(crate) async fn get<T>(&self, path: &str) -> Result<T>
     where
         T: DeserializeOwned,
     {
@@ -275,7 +281,7 @@ impl Client {
     }
 
     /// make a get request with query parameters
-    pub async fn get_with_params<T, Q>(&self, path: &str, query: &Q) -> Result<T>
+    pub(crate) async fn get_with_params<T, Q>(&self, path: &str, query: &Q) -> Result<T>
     where
         T: DeserializeOwned,
         Q: Serialize,
@@ -400,7 +406,7 @@ impl Client {
     }
 
     /// make a post request to the api
-    pub async fn post<T, B>(&self, path: &str, body: &B) -> Result<T>
+    pub(crate) async fn post<T, B>(&self, path: &str, body: &B) -> Result<T>
     where
         T: DeserializeOwned,
         B: Serialize + ?Sized,
@@ -409,7 +415,7 @@ impl Client {
     }
 
     /// make a put request to the api
-    pub async fn put<T, B>(&self, path: &str, body: &B) -> Result<T>
+    pub(crate) async fn put<T, B>(&self, path: &str, body: &B) -> Result<T>
     where
         T: DeserializeOwned,
         B: Serialize + ?Sized,
@@ -418,7 +424,7 @@ impl Client {
     }
 
     /// make a patch request to the api
-    pub async fn patch<T, B>(&self, path: &str, body: &B) -> Result<T>
+    pub(crate) async fn patch<T, B>(&self, path: &str, body: &B) -> Result<T>
     where
         T: DeserializeOwned,
         B: Serialize + ?Sized,
@@ -427,7 +433,7 @@ impl Client {
     }
 
     /// make a delete request to the api
-    pub async fn delete(&self, path: &str) -> Result<()> {
+    pub(crate) async fn delete(&self, path: &str) -> Result<()> {
         self.retry_loop(Method::DELETE, path, false, |_attempt| async move {
             let url = self.build_api_url(path)?;
             self.delete_inner(path, self.http_client.delete(url)).await
@@ -436,7 +442,7 @@ impl Client {
     }
 
     /// make a delete request with a json body
-    pub async fn delete_with_body<B>(&self, path: &str, body: &B) -> Result<()>
+    pub(crate) async fn delete_with_body<B>(&self, path: &str, body: &B) -> Result<()>
     where
         B: Serialize + ?Sized,
     {

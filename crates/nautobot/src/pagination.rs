@@ -122,7 +122,7 @@ where
     T: serde::de::DeserializeOwned,
 {
     /// create a new paginator starting from a given url.
-    pub fn new(client: crate::Client, initial_path: String) -> Self {
+    pub(crate) fn new(client: crate::Client, initial_path: String) -> Self {
         Self {
             client,
             next_url: Some(Ok(initial_path)),

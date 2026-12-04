@@ -55,10 +55,19 @@ where
     T: DeserializeOwned,
 {
     /// create a new resource wrapper for a given api path.
-    pub fn new(client: Client, path: impl Into<Cow<'static, str>>) -> Self {
+    pub(crate) fn new(client: Client, path: impl Into<Cow<'static, str>>) -> Self {
         Self {
             client,
             path: path.into(),
+            _marker: std::marker::PhantomData,
+        }
+    }
+
+    /// create a resource with a dynamic path.
+    pub fn dynamic(client: Client, path: impl Into<String>) -> Self {
+        Self {
+            client,
+            path: Cow::Owned(path.into()),
             _marker: std::marker::PhantomData,
         }
     }
@@ -431,6 +440,48 @@ mod tests {
         let page = resource.list(Some(query)).await.unwrap();
         assert_eq!(page.count, 0);
         mock.assert();
+    }
+
+    #[test]
+    fn dynamic_resource_accepts_owned_paths() {
+        let resource: Resource<serde_json::Value> =
+            Resource::dynamic(test_client(), "dcim/devices/".to_string());
+        let paginator = resource.paginate(None).unwrap();
+        assert_eq!(paginator.next_url(), Some("dcim/devices/"));
+    }
+
+    #[cfg_attr(miri, ignore)]
+    #[tokio::test]
+    async fn client_resource_reaches_arbitrary_path() {
+        const ID: &str = "3fa85f64-5717-4562-b3fc-2c963f66afa6";
+        let server = MockServer::start();
+        let config = ClientConfig::new(server.base_url(), "token").with_max_retries(0);
+        let client = Client::new(config).unwrap();
+        let resource = client.resource("ipam/vrfs/");
+
+        let list_mock = server.mock(|when, then| {
+            when.method(GET).path("/api/ipam/vrfs/");
+            then.status(200).json_body(serde_json::json!({
+                "count": 1,
+                "next": null,
+                "previous": null,
+                "results": [{ "id": ID, "name": "blue" }]
+            }));
+        });
+        let get_mock = server.mock(|when, then| {
+            when.method(GET)
+                .path("/api/ipam/vrfs/3fa85f64-5717-4562-b3fc-2c963f66afa6/");
+            then.status(200)
+                .json_body(serde_json::json!({ "id": ID, "name": "blue" }));
+        });
+
+        let page = resource.list(None).await.unwrap();
+        assert_eq!(page.count, 1);
+        assert_eq!(page.results[0]["name"], "blue");
+        let vrf = resource.get(ID).await.unwrap();
+        assert_eq!(vrf["id"], ID);
+        list_mock.assert();
+        get_mock.assert();
     }
 
     #[test]

@@ -5,12 +5,10 @@
 mod client;
 mod config;
 mod error;
+mod hooks;
 mod pagination;
 mod query;
 mod resource;
-
-pub mod hooks;
-pub use hooks::HttpHooks;
 
 /// circuits and provider resources.
 pub mod circuits;
@@ -46,6 +44,7 @@ pub mod wireless;
 pub use client::Client;
 pub use config::ClientConfig;
 pub use error::{Error, Result};
+pub use hooks::HttpHooks;
 pub use object_types::{ObjectType, ObjectTypes};
 pub use pagination::{Page, Paginator};
 pub use query::QueryBuilder;

@@ -167,6 +167,20 @@ while let Some(page) = paginator.next_page().await? {
 
 note: for local dev instances with self-signed certs, call `with_ssl_verification(false)` in your config.
 
+## dynamic resources
+
+```rust,no_run
+use nautobot::{Client, ClientConfig};
+
+# async fn example() -> Result<(), Box<dyn std::error::Error>> {
+let client = Client::new(ClientConfig::new("https://nautobot.example.com", "token"))?;
+let resource = client.resource("ipam/vrfs/");
+let page = resource.list(None).await?;
+println!("{}", page.count);
+# Ok(())
+# }
+```
+
 ## create, update, delete
 
 nautobot uses uuid strings for all resource ids, not integers.
