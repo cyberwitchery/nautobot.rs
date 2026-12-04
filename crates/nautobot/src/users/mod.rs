@@ -46,7 +46,7 @@ impl UsersApi {
     }
 
     /// fetch user configuration settings.
-    pub async fn config(&self) -> Result<Value> {
+    pub async fn get_config(&self) -> Result<Value> {
         self.client.get("users/config/").await
     }
 
@@ -114,7 +114,7 @@ mod tests {
             then.status(200).json_body(json!({ "theme": "light" }));
         });
 
-        let value = api.config().await.unwrap();
+        let value = api.get_config().await.unwrap();
         assert_eq!(value.get("theme"), Some(&json!("light")));
     }
 }

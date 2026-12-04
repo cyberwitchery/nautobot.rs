@@ -249,13 +249,13 @@ use nautobot::models::BulkWritableCableRequestStatus;
 let client = Client::new(ClientConfig::new("https://nautobot.example.com", "token"))?;
 
 // list available IPs in a prefix
-let available = client.ipam().prefix_available_ips("prefix-uuid", None).await?;
+let available = client.ipam().list_available_ips_in_prefix("prefix-uuid", None).await?;
 println!("Available IPs: {}", available.count);
 
 // allocate an IP from a prefix
 let status = BulkWritableCableRequestStatus::new();
 let request = IpAllocationRequest::new(status);
-let allocated = client.ipam().allocate_prefix_ips("prefix-uuid", &[request]).await?;
+let allocated = client.ipam().allocate_ips_in_prefix("prefix-uuid", &[request]).await?;
 # Ok(())
 # }
 ```
@@ -269,10 +269,10 @@ use nautobot::{Client, ClientConfig};
 let client = Client::new(ClientConfig::new("https://nautobot.example.com", "token"))?;
 
 // trace an interface path
-let trace = client.dcim().interface_trace("interface-uuid").await?;
+let trace = client.dcim().trace_interface("interface-uuid").await?;
 
 // trace a power port
-let power_trace = client.dcim().power_port_trace("power-port-uuid").await?;
+let power_trace = client.dcim().trace_power_port("power-port-uuid").await?;
 # Ok(())
 # }
 ```
@@ -287,13 +287,13 @@ use nautobot::extras::JobInputRequest;
 let client = Client::new(ClientConfig::new("https://nautobot.example.com", "token"))?;
 
 // run a job by UUID
-let response = client.extras().job_run("job-uuid", &JobInputRequest::new()).await?;
+let response = client.extras().run_job("job-uuid", &JobInputRequest::new()).await?;
 
 // run a job by name
-let response = client.extras().job_run_by_name("my-job", &JobInputRequest::new()).await?;
+let response = client.extras().run_job_by_name("my-job", &JobInputRequest::new()).await?;
 
 // approve a scheduled job
-let approved = client.extras().scheduled_job_approve("scheduled-job-uuid").await?;
+let approved = client.extras().approve_scheduled_job("scheduled-job-uuid").await?;
 # Ok(())
 # }
 ```

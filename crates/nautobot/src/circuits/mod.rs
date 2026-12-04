@@ -54,7 +54,7 @@ impl CircuitsApi {
     }
 
     /// trace a circuit termination path by id.
-    pub async fn circuit_termination_trace(
+    pub async fn trace_circuit_termination(
         &self,
         id: &str,
     ) -> Result<crate::models::CircuitTermination> {
@@ -106,6 +106,6 @@ mod tests {
                 .json_body(json!({"term_side": "A", "circuit": {}}));
         });
 
-        let _ = api.circuit_termination_trace("1").await.unwrap();
+        let _ = api.trace_circuit_termination("1").await.unwrap();
     }
 }

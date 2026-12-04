@@ -40,14 +40,14 @@ impl CoreApi {
     }
 
     /// fetch the swagger json schema.
-    pub async fn swagger_json(&self) -> Result<serde_json::Value> {
+    pub async fn get_swagger_json(&self) -> Result<serde_json::Value> {
         self.client
             .request_raw(Method::GET, "swagger.json", None)
             .await
     }
 
     /// fetch the swagger yaml schema.
-    pub async fn swagger_yaml(&self) -> Result<String> {
+    pub async fn get_swagger_yaml(&self) -> Result<String> {
         let path = "swagger.yaml";
         self.client
             .retry_loop(Method::GET, path, false, |_attempt| async move {
@@ -119,10 +119,10 @@ mod tests {
             then.status(200).body("openapi: 3.0.0");
         });
 
-        let json_value = api.swagger_json().await.unwrap();
+        let json_value = api.get_swagger_json().await.unwrap();
         assert_eq!(json_value["openapi"], "3.0.0");
 
-        let yaml_value = api.swagger_yaml().await.unwrap();
+        let yaml_value = api.get_swagger_yaml().await.unwrap();
         assert!(yaml_value.contains("openapi: 3.0.0"));
     }
 
@@ -147,7 +147,7 @@ mod tests {
             then.status(200).body("openapi: 3.0.0");
         });
 
-        let yaml = api.swagger_yaml().await.unwrap();
+        let yaml = api.get_swagger_yaml().await.unwrap();
         assert!(yaml.contains("openapi: 3.0.0"));
         fail.assert_calls(1);
         succeed.assert_calls(1);
@@ -188,7 +188,7 @@ mod tests {
             then.status(200).body("openapi: 3.0.0");
         });
 
-        api.swagger_yaml().await.unwrap();
+        api.get_swagger_yaml().await.unwrap();
         let captured = statuses.lock().unwrap().clone();
         assert_eq!(captured, vec![200]);
     }

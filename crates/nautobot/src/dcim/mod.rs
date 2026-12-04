@@ -247,7 +247,7 @@ impl DcimApi {
     }
 
     /// returns the device connected to a peer device/interface pair.
-    pub async fn connected_device(
+    pub async fn get_connected_device(
         &self,
         peer_device: &str,
         peer_interface: &str,
@@ -264,14 +264,14 @@ impl DcimApi {
     }
 
     /// fetch napalm data for a device by id.
-    pub async fn device_napalm(&self, id: &str) -> Result<DeviceNapalm> {
+    pub async fn get_device_napalm(&self, id: &str) -> Result<DeviceNapalm> {
         self.client
             .get(&format!("dcim/devices/{}/napalm/", id))
             .await
     }
 
     /// list cable paths for a front port by id.
-    pub async fn front_port_paths(
+    pub async fn list_front_port_paths(
         &self,
         id: &str,
         query: Option<QueryBuilder>,
@@ -283,7 +283,7 @@ impl DcimApi {
     }
 
     /// list cable paths for a rear port by id.
-    pub async fn rear_port_paths(
+    pub async fn list_rear_port_paths(
         &self,
         id: &str,
         query: Option<QueryBuilder>,
@@ -295,7 +295,7 @@ impl DcimApi {
     }
 
     /// fetch the rack elevation units for a rack by id.
-    pub async fn rack_elevation(
+    pub async fn list_rack_elevation(
         &self,
         id: &str,
         query: Option<QueryBuilder>,
@@ -322,7 +322,7 @@ impl DcimApi {
     }
 
     /// trace a console port path by id.
-    pub async fn console_port_trace(&self, id: &str) -> Result<crate::models::ConsolePort> {
+    pub async fn trace_console_port(&self, id: &str) -> Result<crate::models::ConsolePort> {
         self.client
             .get(&format!("dcim/console-ports/{}/trace/", id))
             .await
@@ -339,7 +339,7 @@ impl DcimApi {
     }
 
     /// trace a console server port path by id.
-    pub async fn console_server_port_trace(
+    pub async fn trace_console_server_port(
         &self,
         id: &str,
     ) -> Result<crate::models::ConsoleServerPort> {
@@ -445,7 +445,7 @@ impl DcimApi {
     }
 
     /// trace an interface path by id.
-    pub async fn interface_trace(&self, id: &str) -> Result<crate::models::Interface> {
+    pub async fn trace_interface(&self, id: &str) -> Result<crate::models::Interface> {
         self.client
             .get(&format!("dcim/interfaces/{}/trace/", id))
             .await
@@ -467,7 +467,7 @@ impl DcimApi {
     }
 
     /// retrieve statistics for counts of related models associated to a location and its descendants.
-    pub async fn location_stats(
+    pub async fn list_location_stats(
         &self,
         id: &str,
         query: Option<QueryBuilder>,
@@ -524,7 +524,7 @@ impl DcimApi {
     }
 
     /// trace a power feed path by id.
-    pub async fn power_feed_trace(&self, id: &str) -> Result<crate::models::PowerFeed> {
+    pub async fn trace_power_feed(&self, id: &str) -> Result<crate::models::PowerFeed> {
         self.client
             .get(&format!("dcim/power-feeds/{}/trace/", id))
             .await
@@ -541,7 +541,7 @@ impl DcimApi {
     }
 
     /// trace a power outlet path by id.
-    pub async fn power_outlet_trace(&self, id: &str) -> Result<crate::models::PowerOutlet> {
+    pub async fn trace_power_outlet(&self, id: &str) -> Result<crate::models::PowerOutlet> {
         self.client
             .get(&format!("dcim/power-outlets/{}/trace/", id))
             .await
@@ -563,7 +563,7 @@ impl DcimApi {
     }
 
     /// trace a power port path by id.
-    pub async fn power_port_trace(&self, id: &str) -> Result<crate::models::PowerPort> {
+    pub async fn trace_power_port(&self, id: &str) -> Result<crate::models::PowerPort> {
         self.client
             .get(&format!("dcim/power-ports/{}/trace/", id))
             .await
@@ -764,15 +764,18 @@ mod tests {
             then.status(200).json_body(json!({"name": "port-1"}));
         });
 
-        let connected = api.connected_device("dev1", "eth0", None).await.unwrap();
+        let connected = api
+            .get_connected_device("dev1", "eth0", None)
+            .await
+            .unwrap();
         assert!(connected.is_empty());
 
-        let _ = api.console_port_trace("1").await.unwrap();
-        let _ = api.console_server_port_trace("1").await.unwrap();
-        let _ = api.interface_trace("1").await.unwrap();
-        let _ = api.power_feed_trace("1").await.unwrap();
-        let _ = api.power_outlet_trace("1").await.unwrap();
-        let _ = api.power_port_trace("1").await.unwrap();
+        let _ = api.trace_console_port("1").await.unwrap();
+        let _ = api.trace_console_server_port("1").await.unwrap();
+        let _ = api.trace_interface("1").await.unwrap();
+        let _ = api.trace_power_feed("1").await.unwrap();
+        let _ = api.trace_power_outlet("1").await.unwrap();
+        let _ = api.trace_power_port("1").await.unwrap();
     }
 
     #[cfg_attr(miri, ignore)]
@@ -874,19 +877,19 @@ mod tests {
             }));
         });
 
-        let napalm = api.device_napalm("1").await.unwrap();
+        let napalm = api.get_device_napalm("1").await.unwrap();
         assert!(napalm.method.is_empty());
 
-        let front_paths = api.front_port_paths("1", None).await.unwrap();
+        let front_paths = api.list_front_port_paths("1", None).await.unwrap();
         assert!(front_paths.results.is_empty());
 
-        let rear_paths = api.rear_port_paths("1", None).await.unwrap();
+        let rear_paths = api.list_rear_port_paths("1", None).await.unwrap();
         assert!(rear_paths.results.is_empty());
 
-        let elevation = api.rack_elevation("1", None).await.unwrap();
+        let elevation = api.list_rack_elevation("1", None).await.unwrap();
         assert!(elevation.results.is_empty());
 
-        let stats = api.location_stats("1", None).await.unwrap();
+        let stats = api.list_location_stats("1", None).await.unwrap();
         assert_eq!(stats.count, 1);
         assert_eq!(stats.results[0].title, "Devices");
         assert_eq!(stats.results[0].count, 5);
