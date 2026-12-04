@@ -101,8 +101,8 @@ impl ApiClient for NautobotApiClient {
             return Err("schema lang is not supported by nautobot".into());
         }
         match format.unwrap_or("json") {
-            "json" => Ok(self.inner.core().swagger_json().await?),
-            "yaml" => Ok(Value::String(self.inner.core().swagger_yaml().await?)),
+            "json" => Ok(self.inner.core().get_swagger_json().await?),
+            "yaml" => Ok(Value::String(self.inner.core().get_swagger_yaml().await?)),
             other => Err(format!("unsupported schema format: {other}").into()),
         }
     }

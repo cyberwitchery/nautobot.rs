@@ -434,7 +434,7 @@ impl ExtrasApi {
     }
 
     /// download a file proxy payload by id.
-    pub async fn file_proxy_download(&self, id: &str) -> Result<Vec<u8>> {
+    pub async fn download_file_proxy(&self, id: &str) -> Result<Vec<u8>> {
         let url = self
             .client
             .config()
@@ -450,7 +450,7 @@ impl ExtrasApi {
     }
 
     /// sync a git repository by id.
-    pub async fn git_repository_sync(&self, id: &str) -> Result<GitRepositorySyncResponse> {
+    pub async fn sync_git_repository(&self, id: &str) -> Result<GitRepositorySyncResponse> {
         self.client
             .post(
                 &format!("extras/git-repositories/{}/sync/", id),
@@ -460,7 +460,7 @@ impl ExtrasApi {
     }
 
     /// run a stored graphql query by id.
-    pub async fn graphql_query_run(
+    pub async fn run_graphql_query(
         &self,
         id: &str,
         request: &GraphQlQueryInputRequest,
@@ -471,21 +471,21 @@ impl ExtrasApi {
     }
 
     /// fetch job result logs by id.
-    pub async fn job_result_logs(&self, id: &str) -> Result<JobResult> {
+    pub async fn list_job_result_logs(&self, id: &str) -> Result<JobResult> {
         self.client
             .get(&format!("extras/job-results/{}/logs/", id))
             .await
     }
 
     /// run a job by id.
-    pub async fn job_run(&self, id: &str, request: &JobInputRequest) -> Result<JobRunResponse> {
+    pub async fn run_job(&self, id: &str, request: &JobInputRequest) -> Result<JobRunResponse> {
         self.client
             .post(&format!("extras/jobs/{}/run/", id), request)
             .await
     }
 
     /// run a job by name.
-    pub async fn job_run_by_name(
+    pub async fn run_job_by_name(
         &self,
         name: &str,
         request: &JobInputRequest,
@@ -496,12 +496,12 @@ impl ExtrasApi {
     }
 
     /// fetch a job by name.
-    pub async fn job_by_name(&self, name: &str) -> Result<Job> {
+    pub async fn get_job_by_name(&self, name: &str) -> Result<Job> {
         self.client.get(&format!("extras/jobs/{}/", name)).await
     }
 
     /// fetch job notes by name.
-    pub async fn job_notes_by_name(
+    pub async fn list_job_notes_by_name(
         &self,
         name: &str,
         query: Option<QueryBuilder>,
@@ -524,14 +524,17 @@ impl ExtrasApi {
     }
 
     /// fetch job variables by id.
-    pub async fn job_variables(&self, id: &str) -> Result<crate::models::PaginatedJobVariableList> {
+    pub async fn list_job_variables(
+        &self,
+        id: &str,
+    ) -> Result<crate::models::PaginatedJobVariableList> {
         self.client
             .get(&format!("extras/jobs/{}/variables/", id))
             .await
     }
 
     /// fetch job variables by name.
-    pub async fn job_variables_by_name(
+    pub async fn list_job_variables_by_name(
         &self,
         name: &str,
     ) -> Result<crate::models::PaginatedJobVariableList> {
@@ -541,7 +544,7 @@ impl ExtrasApi {
     }
 
     /// approve a scheduled job.
-    pub async fn scheduled_job_approve(&self, id: &str) -> Result<ScheduledJob> {
+    pub async fn approve_scheduled_job(&self, id: &str) -> Result<ScheduledJob> {
         self.client
             .post(
                 &format!("extras/scheduled-jobs/{}/approve/", id),
@@ -551,7 +554,7 @@ impl ExtrasApi {
     }
 
     /// deny a scheduled job.
-    pub async fn scheduled_job_deny(&self, id: &str) -> Result<ScheduledJob> {
+    pub async fn deny_scheduled_job(&self, id: &str) -> Result<ScheduledJob> {
         self.client
             .post(
                 &format!("extras/scheduled-jobs/{}/deny/", id),
@@ -561,7 +564,7 @@ impl ExtrasApi {
     }
 
     /// dry-run a scheduled job.
-    pub async fn scheduled_job_dry_run(&self, id: &str) -> Result<JobResult> {
+    pub async fn dry_run_scheduled_job(&self, id: &str) -> Result<JobResult> {
         self.client
             .post(
                 &format!("extras/scheduled-jobs/{}/dry-run/", id),
@@ -571,14 +574,14 @@ impl ExtrasApi {
     }
 
     /// check that a secret's value is accessible.
-    pub async fn secret_check(&self, id: &str) -> Result<SecretsCheckResponse> {
+    pub async fn check_secret(&self, id: &str) -> Result<SecretsCheckResponse> {
         self.client
             .get(&format!("extras/secrets/{}/check/", id))
             .await
     }
 
     /// resolve a dynamic group membership snapshot.
-    pub async fn dynamic_group_members(&self, id: &str) -> Result<DynamicGroup> {
+    pub async fn list_dynamic_group_members(&self, id: &str) -> Result<DynamicGroup> {
         self.client
             .get(&format!("extras/dynamic-groups/{}/members/", id))
             .await
@@ -778,28 +781,28 @@ mod tests {
                 .json_body(json!({ "content_type": "dcim.device", "name": "group" }));
         });
 
-        let blob = api.file_proxy_download("123").await.unwrap();
+        let blob = api.download_file_proxy("123").await.unwrap();
         assert_eq!(blob, b"blob".to_vec());
 
-        let _ = api.git_repository_sync("123").await.unwrap();
+        let _ = api.sync_git_repository("123").await.unwrap();
 
         let gql = api
-            .graphql_query_run("123", &GraphQlQueryInputRequest::new())
+            .run_graphql_query("123", &GraphQlQueryInputRequest::new())
             .await
             .unwrap();
         assert_eq!(gql.data.unwrap().get("ok"), Some(&json!(true)));
 
-        let logs = api.job_result_logs("123").await.unwrap();
+        let logs = api.list_job_result_logs("123").await.unwrap();
         assert_eq!(logs.name, "job");
 
-        let _ = api.job_run("123", &JobInputRequest::new()).await.unwrap();
+        let _ = api.run_job("123", &JobInputRequest::new()).await.unwrap();
         let _ = api
-            .job_run_by_name("my-job", &JobInputRequest::new())
+            .run_job_by_name("my-job", &JobInputRequest::new())
             .await
             .unwrap();
-        let job = api.job_by_name("my-job").await.unwrap();
+        let job = api.get_job_by_name("my-job").await.unwrap();
         assert_eq!(job.name, "my-job");
-        let notes = api.job_notes_by_name("my-job", None).await.unwrap();
+        let notes = api.list_job_notes_by_name("my-job", None).await.unwrap();
         assert!(notes.results.is_empty());
         let note = api
             .create_job_note_by_name("my-job", &NoteInputRequest::new("note".to_string()))
@@ -807,22 +810,22 @@ mod tests {
             .unwrap();
         assert_eq!(note.note, "note");
 
-        let vars = api.job_variables("123").await.unwrap();
+        let vars = api.list_job_variables("123").await.unwrap();
         assert_eq!(vars.count, 0);
-        let vars = api.job_variables_by_name("my-job").await.unwrap();
+        let vars = api.list_job_variables_by_name("my-job").await.unwrap();
         assert_eq!(vars.count, 0);
 
-        let approved = api.scheduled_job_approve("123").await.unwrap();
+        let approved = api.approve_scheduled_job("123").await.unwrap();
         assert_eq!(approved.name, "scheduled");
-        let denied = api.scheduled_job_deny("123").await.unwrap();
+        let denied = api.deny_scheduled_job("123").await.unwrap();
         assert_eq!(denied.name, "scheduled");
-        let dry_run = api.scheduled_job_dry_run("123").await.unwrap();
+        let dry_run = api.dry_run_scheduled_job("123").await.unwrap();
         assert_eq!(dry_run.name, "job");
 
-        let check = api.secret_check("123").await.unwrap();
+        let check = api.check_secret("123").await.unwrap();
         assert_eq!(check.result, Some(true));
 
-        let members = api.dynamic_group_members("123").await.unwrap();
+        let members = api.list_dynamic_group_members("123").await.unwrap();
         assert_eq!(members.name, "group");
     }
 }

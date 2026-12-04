@@ -117,7 +117,7 @@ impl IpamApi {
     }
 
     /// list available IPs for a prefix by id.
-    pub async fn prefix_available_ips(
+    pub async fn list_available_ips_in_prefix(
         &self,
         id: &str,
         query: Option<QueryBuilder>,
@@ -129,7 +129,7 @@ impl IpamApi {
     }
 
     /// allocate IPs from a prefix by id.
-    pub async fn allocate_prefix_ips(
+    pub async fn allocate_ips_in_prefix(
         &self,
         id: &str,
         request: &[IpAllocationRequest],
@@ -140,7 +140,7 @@ impl IpamApi {
     }
 
     /// list available prefixes for a prefix by id.
-    pub async fn prefix_available_prefixes(
+    pub async fn list_available_prefixes_in_prefix(
         &self,
         id: &str,
         query: Option<QueryBuilder>,
@@ -152,7 +152,7 @@ impl IpamApi {
     }
 
     /// allocate prefixes from a parent prefix by id.
-    pub async fn allocate_prefixes(
+    pub async fn allocate_prefixes_in_prefix(
         &self,
         id: &str,
         request: &PrefixLengthRequest,
@@ -191,7 +191,7 @@ impl IpamApi {
     }
 
     /// list available VLAN IDs for a VLAN group by id.
-    pub async fn vlan_group_available_vlans(
+    pub async fn list_available_vlans_in_group(
         &self,
         id: &str,
         query: Option<QueryBuilder>,
@@ -203,7 +203,7 @@ impl IpamApi {
     }
 
     /// allocate VLANs from a VLAN group by id.
-    pub async fn allocate_vlans(
+    pub async fn allocate_vlans_in_group(
         &self,
         id: &str,
         request: &[VlanAllocationRequest],
@@ -297,26 +297,38 @@ mod tests {
             then.status(201).json_body(list_response.clone());
         });
 
-        let available_ips = api.prefix_available_ips("1", None).await.unwrap();
+        let available_ips = api.list_available_ips_in_prefix("1", None).await.unwrap();
         assert!(available_ips.results.is_empty());
 
-        let available_prefixes = api.prefix_available_prefixes("1", None).await.unwrap();
+        let available_prefixes = api
+            .list_available_prefixes_in_prefix("1", None)
+            .await
+            .unwrap();
         assert!(available_prefixes.results.is_empty());
 
-        let available_vlans = api.vlan_group_available_vlans("1", None).await.unwrap();
+        let available_vlans = api.list_available_vlans_in_group("1", None).await.unwrap();
         assert!(available_vlans.results.is_empty());
 
         let status = crate::models::BulkWritableCableRequestStatus::new();
         let ip_request = IpAllocationRequest::new(status.clone());
-        let allocated_ips = api.allocate_prefix_ips("1", &[ip_request]).await.unwrap();
+        let allocated_ips = api
+            .allocate_ips_in_prefix("1", &[ip_request])
+            .await
+            .unwrap();
         assert!(allocated_ips.results.is_empty());
 
         let prefix_request = PrefixLengthRequest::new(29, status.clone());
-        let allocated_prefixes = api.allocate_prefixes("1", &prefix_request).await.unwrap();
+        let allocated_prefixes = api
+            .allocate_prefixes_in_prefix("1", &prefix_request)
+            .await
+            .unwrap();
         assert!(allocated_prefixes.results.is_empty());
 
         let vlan_request = VlanAllocationRequest::new("vlan-1".to_string(), status);
-        let allocated_vlans = api.allocate_vlans("1", &[vlan_request]).await.unwrap();
+        let allocated_vlans = api
+            .allocate_vlans_in_group("1", &[vlan_request])
+            .await
+            .unwrap();
         assert!(allocated_vlans.results.is_empty());
     }
 }

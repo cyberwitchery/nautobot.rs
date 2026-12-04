@@ -49,16 +49,16 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 # async fn example() -> Result<(), Box<dyn std::error::Error>> {
 # let client = Client::new(ClientConfig::new("https://nautobot.example.com", "token"))?;
 // ipam: list available ips in a prefix
-let available_ips = client.ipam().prefix_available_ips("prefix-uuid", None).await?;
+let available_ips = client.ipam().list_available_ips_in_prefix("prefix-uuid", None).await?;
 println!("available ips: {}", available_ips.count);
 
 // dcim: trace an interface path
-let trace = client.dcim().interface_trace("interface-uuid").await?;
+let trace = client.dcim().trace_interface("interface-uuid").await?;
 println!("traced interface: {}", trace.name);
 
 // extras: run a job
 use nautobot::extras::JobInputRequest;
-let response = client.extras().job_run("job-uuid", &JobInputRequest::new()).await?;
+let response = client.extras().run_job("job-uuid", &JobInputRequest::new()).await?;
 
 // any model by name, e.g. the target of a generic reference
 let types = client.object_types().await?;

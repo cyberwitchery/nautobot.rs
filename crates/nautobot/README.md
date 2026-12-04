@@ -56,14 +56,14 @@ the client includes helper methods for common operations that go beyond basic cr
 
 ```rust
 // ipam: find available ips in a prefix
-let available_ips = client.ipam().prefix_available_ips("prefix-uuid", None).await?;
+let available_ips = client.ipam().list_available_ips_in_prefix("prefix-uuid", None).await?;
 
 // dcim: trace a cable path from an interface
-let trace = client.dcim().interface_trace("interface-uuid").await?;
+let trace = client.dcim().trace_interface("interface-uuid").await?;
 
 // extras: run a job
 use nautobot::extras::JobInputRequest;
-let response = client.extras().job_run("job-uuid", &JobInputRequest::new()).await?;
+let response = client.extras().run_job("job-uuid", &JobInputRequest::new()).await?;
 ```
 
 ## features
