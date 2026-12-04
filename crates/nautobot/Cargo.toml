@@ -25,7 +25,6 @@ url = { workspace = true }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros"] }
-proptest = "1.5"
 httpmock = "0.9"
 
 [features]
