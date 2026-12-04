@@ -4,6 +4,7 @@
 
 ### client
 - `QueryBuilder::build` is deprecated; it returns the builder unchanged (refs #85)
+- concurrent first calls to `Client::object_types` share one fetch of the schema and content types instead of each fetching both (fixes #85)
 - **breaking:** special endpoints are named verb first and match netbox.rs, e.g. `interface_trace` -> `trace_interface`, `prefix_available_ips` -> `list_available_ips_in_prefix`, `allocate_prefix_ips` -> `allocate_ips_in_prefix`, `connected_device` -> `get_connected_device`, `job_run` -> `run_job`, `scheduled_job_approve` -> `approve_scheduled_job`, `swagger_json` -> `get_swagger_json`, `UsersApi::config` -> `UsersApi::get_config` (fixes #82)
 - **breaking:** `Resource::new`, `Paginator::new`, the http verbs on `Client` (`get`, `get_with_params`, `post`, `put`, `patch`, `delete`, `delete_with_body`) and the `hooks` module are crate-private, as in netbox.rs. use the new `Client::resource(path)` (or `Resource::dynamic`) for an endpoint without an accessor, `Client::request_raw` for any other request, and `nautobot::HttpHooks` for hooks (fixes #82)
 

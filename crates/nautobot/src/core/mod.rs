@@ -15,6 +15,7 @@
 use crate::Client;
 use crate::error::{Error, Result};
 use reqwest::Method;
+use serde::de::DeserializeOwned;
 
 /// render-jinja response model.
 pub type RenderJinja = crate::models::RenderJinja;
@@ -41,9 +42,11 @@ impl CoreApi {
 
     /// fetch the swagger json schema.
     pub async fn get_swagger_json(&self) -> Result<serde_json::Value> {
-        self.client
-            .request_raw(Method::GET, "swagger.json", None)
-            .await
+        self.swagger_json().await
+    }
+
+    pub(crate) async fn swagger_json<T: DeserializeOwned>(&self) -> Result<T> {
+        self.client.get("swagger.json").await
     }
 
     /// fetch the swagger yaml schema.
