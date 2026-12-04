@@ -1,10 +1,10 @@
 #[derive(Clone, Copy)]
-pub struct ResourceEntry {
-    pub name: &'static str,
-    pub path: &'static str,
+pub(crate) struct ResourceEntry {
+    name: &'static str,
+    path: &'static str,
 }
 
-pub const DCIM_RESOURCES: &[ResourceEntry] = &[
+pub(crate) const DCIM_RESOURCES: &[ResourceEntry] = &[
     ResourceEntry {
         name: "cables",
         path: "dcim/cables/",
@@ -203,7 +203,7 @@ pub const DCIM_RESOURCES: &[ResourceEntry] = &[
     },
 ];
 
-pub const IPAM_RESOURCES: &[ResourceEntry] = &[
+pub(crate) const IPAM_RESOURCES: &[ResourceEntry] = &[
     ResourceEntry {
         name: "ip-address-to-interface",
         path: "ipam/ip-address-to-interface/",
@@ -262,7 +262,7 @@ pub const IPAM_RESOURCES: &[ResourceEntry] = &[
     },
 ];
 
-pub const CIRCUITS_RESOURCES: &[ResourceEntry] = &[
+pub(crate) const CIRCUITS_RESOURCES: &[ResourceEntry] = &[
     ResourceEntry {
         name: "circuit-terminations",
         path: "circuits/circuit-terminations/",
@@ -285,7 +285,7 @@ pub const CIRCUITS_RESOURCES: &[ResourceEntry] = &[
     },
 ];
 
-pub const CLOUD_RESOURCES: &[ResourceEntry] = &[
+pub(crate) const CLOUD_RESOURCES: &[ResourceEntry] = &[
     ResourceEntry {
         name: "cloud-accounts",
         path: "cloud/cloud-accounts/",
@@ -312,7 +312,7 @@ pub const CLOUD_RESOURCES: &[ResourceEntry] = &[
     },
 ];
 
-pub const TENANCY_RESOURCES: &[ResourceEntry] = &[
+pub(crate) const TENANCY_RESOURCES: &[ResourceEntry] = &[
     ResourceEntry {
         name: "tenant-groups",
         path: "tenancy/tenant-groups/",
@@ -323,7 +323,7 @@ pub const TENANCY_RESOURCES: &[ResourceEntry] = &[
     },
 ];
 
-pub const EXTRAS_RESOURCES: &[ResourceEntry] = &[
+pub(crate) const EXTRAS_RESOURCES: &[ResourceEntry] = &[
     ResourceEntry {
         name: "computed-fields",
         path: "extras/computed-fields/",
@@ -498,7 +498,7 @@ pub const EXTRAS_RESOURCES: &[ResourceEntry] = &[
     },
 ];
 
-pub const USERS_RESOURCES: &[ResourceEntry] = &[
+pub(crate) const USERS_RESOURCES: &[ResourceEntry] = &[
     ResourceEntry {
         name: "groups",
         path: "users/groups/",
@@ -517,7 +517,7 @@ pub const USERS_RESOURCES: &[ResourceEntry] = &[
     },
 ];
 
-pub const VIRTUALIZATION_RESOURCES: &[ResourceEntry] = &[
+pub(crate) const VIRTUALIZATION_RESOURCES: &[ResourceEntry] = &[
     ResourceEntry {
         name: "cluster-groups",
         path: "virtualization/cluster-groups/",
@@ -540,7 +540,7 @@ pub const VIRTUALIZATION_RESOURCES: &[ResourceEntry] = &[
     },
 ];
 
-pub const WIRELESS_RESOURCES: &[ResourceEntry] = &[
+pub(crate) const WIRELESS_RESOURCES: &[ResourceEntry] = &[
     ResourceEntry {
         name: "controller-managed-device-group-radio-profile-assignments",
         path: "wireless/controller-managed-device-group-radio-profile-assignments/",
@@ -563,7 +563,7 @@ pub const WIRELESS_RESOURCES: &[ResourceEntry] = &[
     },
 ];
 
-pub fn print_resources(group: Option<&str>) {
+pub(crate) fn print_resources(group: Option<&str>) {
     match group {
         None => {
             println!("dcim");
@@ -600,19 +600,38 @@ pub fn print_resources(group: Option<&str>) {
     }
 }
 
-pub fn list_resource_group(resources: &[ResourceEntry]) {
+fn list_resource_group(resources: &[ResourceEntry]) {
     for entry in resources {
         println!("  {}", entry.name);
     }
 }
 
-pub fn find_resource_path(resources: &[ResourceEntry], name: &str) -> Option<&'static str> {
+pub(crate) fn find_resource_path(resources: &[ResourceEntry], name: &str) -> Option<&'static str> {
     resources
         .iter()
         .find(|entry| entry.name == name)
         .map(|entry| entry.path)
 }
 
-pub fn resource_path_with_id(path: &str, id: &str) -> String {
+pub(crate) fn resource_path_with_id(path: &str, id: &str) -> String {
     format!("{}/{}/", path.trim_end_matches('/'), id)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn resource_path_with_id_appends_trailing_slash() {
+        let path = resource_path_with_id("dcim/devices/", "42");
+        assert_eq!(path, "dcim/devices/42/");
+    }
+
+    #[test]
+    fn find_resource_path_matches_known_resource() {
+        let path = find_resource_path(DCIM_RESOURCES, "devices");
+        assert_eq!(path, Some("dcim/devices/"));
+        let missing = find_resource_path(DCIM_RESOURCES, "not-a-device");
+        assert!(missing.is_none());
+    }
 }

@@ -7,22 +7,22 @@ use terminal_size::{Width, terminal_size};
 use super::util::append_query;
 
 #[derive(Clone, Copy, Debug, ValueEnum)]
-pub enum OutputFormat {
+pub(crate) enum OutputFormat {
     Json,
     Yaml,
     Table,
 }
 
 #[derive(Clone, Debug)]
-pub struct OutputConfig {
-    pub format: OutputFormat,
-    pub select: Option<String>,
-    pub columns: Option<Vec<String>>,
-    pub max_columns: usize,
-    pub dry_run: bool,
+pub(crate) struct OutputConfig {
+    pub(crate) format: OutputFormat,
+    pub(crate) select: Option<String>,
+    pub(crate) columns: Option<Vec<String>>,
+    pub(crate) max_columns: usize,
+    pub(crate) dry_run: bool,
 }
 
-pub fn print_output(
+pub(crate) fn print_output(
     value: &Value,
     output: &OutputConfig,
 ) -> Result<(), Box<dyn std::error::Error>> {
@@ -31,7 +31,7 @@ pub fn print_output(
     Ok(())
 }
 
-pub fn format_output(
+pub(crate) fn format_output(
     value: &Value,
     output: &OutputConfig,
 ) -> Result<String, Box<dyn std::error::Error>> {
@@ -51,7 +51,7 @@ pub fn format_output(
     }
 }
 
-pub fn print_dry_run(
+pub(crate) fn print_dry_run(
     method: Method,
     path: &str,
     query: Option<&[String]>,
@@ -66,7 +66,7 @@ pub fn print_dry_run(
     Ok(())
 }
 
-pub fn dry_run_payload(method: Method, path: &str, body: Option<&Value>) -> Value {
+fn dry_run_payload(method: Method, path: &str, body: Option<&Value>) -> Value {
     serde_json::json!({
         "method": method.as_str(),
         "path": path,
@@ -74,7 +74,7 @@ pub fn dry_run_payload(method: Method, path: &str, body: Option<&Value>) -> Valu
     })
 }
 
-pub fn select_value(value: &Value, path: &str) -> Value {
+fn select_value(value: &Value, path: &str) -> Value {
     let segments: Vec<&str> = path.split('.').filter(|seg| !seg.is_empty()).collect();
     select_value_segments(value, &segments)
 }
@@ -99,7 +99,7 @@ fn select_value_segments(value: &Value, segments: &[&str]) -> Value {
     }
 }
 
-pub fn format_table(value: &Value, columns: Option<&[String]>, max_columns: usize) -> String {
+fn format_table(value: &Value, columns: Option<&[String]>, max_columns: usize) -> String {
     let width = terminal_width().unwrap_or(120).min(u16::MAX as usize) as u16;
     if let Value::Object(map) = value
         && let Some(Value::Array(items)) = map.get("results")
@@ -323,5 +323,252 @@ fn compact_json(value: &Value) -> String {
         format!("{}...", &raw[..end])
     } else {
         raw
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn select_value_handles_arrays() {
+        let value = json!({
+            "results": [
+                {"name": "a"},
+                {"name": "b"}
+            ]
+        });
+        let selected = select_value(&value, "results.name");
+        assert_eq!(selected, json!(["a", "b"]));
+    }
+
+    /// cell text of each header and data row of a rendered table.
+    fn table_rows(table: &str) -> Vec<Vec<String>> {
+        table
+            .lines()
+            .filter(|line| {
+                line.starts_with('|') && !line.chars().all(|c| matches!(c, '|' | '-' | '+' | '='))
+            })
+            .map(|line| {
+                line.trim_matches('|')
+                    .split('|')
+                    .map(|cell| cell.trim().to_string())
+                    .collect()
+            })
+            .collect()
+    }
+
+    #[test]
+    fn format_table_handles_objects() {
+        let value = json!({"name": "leaf-1", "status": "active"});
+        let table = format_table(&value, None, 6);
+        assert_eq!(
+            table_rows(&table),
+            vec![vec!["name", "status"], vec!["leaf-1", "active"]]
+        );
+    }
+
+    #[test]
+    fn dry_run_payload_includes_path_and_body() {
+        let payload = dry_run_payload(
+            Method::POST,
+            "dcim/devices/",
+            Some(&json!({"name":"leaf-1"})),
+        );
+        assert_eq!(payload["method"], "POST");
+        assert_eq!(payload["path"], "dcim/devices/");
+        assert_eq!(payload["body"]["name"], "leaf-1");
+    }
+
+    #[test]
+    fn format_table_flattens_results() {
+        let value = json!({
+            "count": 2,
+            "next": null,
+            "previous": null,
+            "results": [
+                {"id": 1, "name": "alpha"},
+                {"id": 2, "name": "beta"}
+            ]
+        });
+        let table = format_table(&value, None, 6);
+        assert_eq!(table.lines().next(), Some("count: 2"));
+        assert_eq!(
+            table_rows(&table),
+            vec![vec!["id", "name"], vec!["1", "alpha"], vec!["2", "beta"]]
+        );
+    }
+
+    #[test]
+    fn format_table_respects_explicit_columns() {
+        let value = json!({
+            "results": [
+                {"id": 1, "name": "alpha", "status": "active", "extra": "foo"},
+                {"id": 2, "name": "beta", "status": "inactive", "extra": "bar"}
+            ]
+        });
+        let columns = vec!["name".to_string(), "extra".to_string()];
+        let table = format_table(&value, Some(&columns), 6);
+        assert!(table.contains("name"));
+        assert!(table.contains("extra"));
+        assert!(table.contains("alpha"));
+        assert!(table.contains("foo"));
+        // id should not be shown since explicit columns were provided
+        assert!(!table.contains("| id"));
+    }
+
+    #[test]
+    fn format_table_respects_explicit_columns_with_empty_results() {
+        let value = json!({
+            "count": 0,
+            "next": null,
+            "previous": null,
+            "results": []
+        });
+        let columns = vec!["id".to_string(), "name".to_string(), "slug".to_string()];
+        let table = format_table(&value, Some(&columns), 6);
+        assert_eq!(table.lines().next(), Some("count: 0"));
+        assert_eq!(table_rows(&table), vec![vec!["id", "name", "slug"]]);
+    }
+
+    #[test]
+    fn format_table_keeps_non_object_rows_with_explicit_columns() {
+        let value = json!(["alpha", "beta", 42]);
+        let columns = vec!["name".to_string()];
+        let table = format_table(&value, Some(&columns), 6);
+        assert_eq!(
+            table_rows(&table),
+            vec![vec!["name"], vec!["alpha"], vec!["beta"], vec!["42"]]
+        );
+    }
+
+    #[test]
+    fn format_table_scalar_header_does_not_depend_on_row_count() {
+        let specs: [Option<Vec<String>>; 4] = [
+            None,
+            Some(vec![]),
+            Some(vec![String::new()]),
+            Some(vec!["id".to_string()]),
+        ];
+        for columns in specs {
+            let columns = columns.as_deref();
+            let empty = format_table(&json!([]), columns, 6);
+            let rows = format_table(&json!([101, 202]), columns, 6);
+            assert_eq!(
+                table_rows(&empty).first(),
+                table_rows(&rows).first(),
+                "{columns:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn format_table_falls_back_to_value_for_several_columns_over_scalars() {
+        let columns = vec!["id".to_string(), "name".to_string()];
+        let rows = format_table(&json!([101, 202]), Some(&columns), 6);
+        assert_eq!(
+            table_rows(&rows),
+            vec![vec!["value"], vec!["101"], vec!["202"]]
+        );
+
+        let empty = format_table(&json!([]), Some(&columns), 6);
+        assert_eq!(table_rows(&empty), vec![vec!["id", "name"]]);
+    }
+
+    #[test]
+    fn format_table_falls_back_to_value_when_a_row_does_not_print_itself() {
+        let columns = vec!["id".to_string()];
+
+        let mixed = format_table(
+            &json!([101, {"id": 7, "name": "widget"}]),
+            Some(&columns),
+            6,
+        );
+        assert_eq!(
+            table_rows(&mixed),
+            vec![vec!["value"], vec!["101"], vec!["widget"]]
+        );
+
+        let nested = format_table(&json!([[1, 2], [3]]), Some(&columns), 6);
+        assert_eq!(
+            table_rows(&nested),
+            vec![vec!["value"], vec!["[2]"], vec!["[1]"]]
+        );
+    }
+
+    #[test]
+    fn format_table_ignores_a_blank_column_name() {
+        let columns = vec![String::new()];
+        let rows = format_table(&json!([101, 202]), Some(&columns), 6);
+        assert_eq!(
+            table_rows(&rows),
+            vec![vec!["value"], vec!["101"], vec!["202"]]
+        );
+
+        let empty = format_table(&json!([]), Some(&columns), 6);
+        assert_eq!(table_rows(&empty), vec![vec!["value"]]);
+    }
+
+    #[test]
+    fn format_table_keeps_non_object_rows_when_first_item_is_object() {
+        let value = json!([{"name": "alpha", "status": "active"}, "bare"]);
+        let columns = vec!["name".to_string()];
+        let table = format_table(&value, Some(&columns), 6);
+        assert_eq!(
+            table_rows(&table),
+            vec![vec!["name"], vec!["alpha"], vec!["bare"]]
+        );
+    }
+
+    #[test]
+    fn format_table_renders_non_object_items_without_columns() {
+        for (value, rows) in [
+            (
+                json!(["alpha", "beta"]),
+                vec![vec!["value"], vec!["alpha"], vec!["beta"]],
+            ),
+            (json!([]), vec![vec!["value"]]),
+        ] {
+            let table = format_table(&value, None, 6);
+            assert_eq!(table_rows(&table), rows, "{value}");
+        }
+    }
+
+    #[test]
+    fn format_table_respects_max_columns() {
+        let value = json!({
+            "results": [
+                {"a": 1, "b": 2, "c": 3, "d": 4, "e": 5}
+            ]
+        });
+        let table = format_table(&value, None, 2);
+        let rows = table_rows(&table);
+        assert_eq!(rows[0].len(), 2, "{table}");
+    }
+
+    #[test]
+    fn format_output_keeps_selected_scalar_rows_with_explicit_columns() {
+        let value = json!({
+            "count": 2,
+            "next": null,
+            "previous": null,
+            "results": [
+                {"id": 101, "name": "alpha"},
+                {"id": 202, "name": "beta"}
+            ]
+        });
+        let output = OutputConfig {
+            format: OutputFormat::Table,
+            select: Some("results.id".to_string()),
+            columns: Some(vec!["id".to_string()]),
+            max_columns: 6,
+            dry_run: false,
+        };
+        let table = format_output(&value, &output).unwrap();
+        assert_eq!(
+            table_rows(&table),
+            vec![vec!["id"], vec!["101"], vec!["202"]]
+        );
     }
 }
