@@ -10,21 +10,20 @@ use the official nautobot-docker setup or similar.
 
 wait until nautobot is ready.
 
-### 2. fetch openapi schema
+### 2. regenerate bindings
 
 ```bash
-./scripts/fetch_schema.sh http://localhost:8000
+./scripts/regen.sh http://localhost:8000
 ```
 
-this writes `scripts/openapi-schema.json`.
+this fetches the schema, generates bindings, verifies the build, and checks idempotency.
 
-### 3. generate rust bindings
+alternatively, run the steps individually:
 
 ```bash
-./scripts/generate.sh
+./scripts/fetch_schema.sh http://localhost:8000  # writes scripts/openapi-schema.json
+./scripts/generate.sh                             # writes crates/nautobot-openapi/src/
 ```
-
-this writes to `crates/nautobot-openapi/src/`.
 
 the generated code is committed so users do not need java/npm/docker to build.
 
@@ -44,15 +43,46 @@ notes about the generator:
   `<Operation>Params` struct instead of positional parameters. the structs derive
   `Default`, so callers spread `..Default::default()` and survive upstream filter
   additions
-- normalizes schema enums with value `"---------"` to `"none"`
-- collapses `oneOf` shapes the generator would emit as empty structs: nested reference
-  ids become uuids, blank-able choices become string enums that admit `""`, and
-  nullable integer choices become nullable integers
-- moves an inline `{value, label}` choice object into its own `<Schema><Prop>Choice` model
-  when its generated name would overwrite a schema's, e.g. `Cable.type` becomes
-  `CableTypeChoice` instead of replacing `CableType`
+- normalizes the schema first with `scripts/normalize_schema.py`, see
+  [schema normalization](#schema-normalization)
 - injects crate-level allow attributes in `crates/nautobot-openapi/src/lib.rs`
-- normalizes generated `Cargo.toml` for `rustls-tls`
+- normalizes the reqwest dependency in the generated `Cargo.toml`: `^0.13`, default
+  features off, features `json`, `multipart`, `rustls` and `query`
+
+## schema normalization
+
+`scripts/normalize_schema.py` rewrites `scripts/openapi-schema.json` into
+`scripts/openapi-schema.normalized.json` (gitignored), which is what the generator reads.
+
+first, across `components.schemas`:
+
+- `hoist_shadowing_choices`: an inline `{value, label}` choice object whose generated model
+  file would overwrite a schema's (`model_file` mirrors the generator's file naming) moves
+  into its own `<Schema>_<prop>_choice` schema, e.g. `Cable.type` becomes `CableTypeChoice`
+  instead of replacing `CableType`
+
+then on every object in the document, in this order, before descending into it (the
+`oneOf` rules collapse shapes the generator would emit as empty structs):
+
+- `drop_readonly_required`: read-only properties leave `required`, so their generated
+  fields are `Option`s
+- `drop_integer_enums`: an integer schema whose `enum` holds only integers loses `enum`
+  and `x-spec-enum-id`, so it is generated as a plain integer
+- `simplify_oneof_strings`: a `oneOf` whose branches are all strings becomes a plain string
+- `collapse_oneof_uuid_or_integer`: a `oneOf` of a uuid string and an integer, the id of a
+  nested reference, becomes the uuid
+- `collapse_oneof_blank_enum`: a `oneOf` of a string enum `$ref` and `BlankEnum` becomes
+  that enum inline, with `""` added
+- `collapse_oneof_null_enum`: a `oneOf` of an integer enum `$ref` and `NullEnum` becomes a
+  nullable integer
+- `flatten_nested_arrays`: an array of arrays becomes an array of the inner items
+
+and on the object's own keys:
+
+- `enum` values `"---------"` become `"none"`
+- `sanitize_doc_text` rewrites `description`, `summary` and `title` strings for rustdoc:
+  `<a href="url">text</a>` becomes `text (<url>)`, a literal `<id>` becomes `{id}`, and bare
+  `http(s)://` urls are wrapped in `<…>`, with trailing punctuation kept outside
 
 ## update for a new nautobot version
 
@@ -78,6 +108,16 @@ we use openapi generator with the `rust` generator and set `packageName`,
 `--additional-properties` line in `scripts/generate.sh`.
 
 see https://openapi-generator.tech/docs/generators/rust
+
+## environment variables
+
+| variable | default | description |
+|----------|---------|-------------|
+| `NAUTOBOT_URL` | `http://localhost:8080` | nautobot instance url |
+| `NAUTOBOT_TOKEN` | (none) | api token for authenticated schema access |
+| `OPENAPI_GENERATOR_VERSION` | `v6.6.0` | openapi-generator docker tag |
+| `OPENAPI_GENERATOR_IMAGE` | `openapitools/openapi-generator-cli:${VERSION}` | full docker image |
+| `SKIP_IDEMPOTENCY` | (unset) | set to `1` to skip idempotency check in regen.sh |
 
 ## local release script
 
