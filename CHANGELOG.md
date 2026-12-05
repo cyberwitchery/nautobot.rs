@@ -2,6 +2,8 @@
 
 ## [unreleased]
 
+## [0.12.0] - 2026-12-05
+
 ### client
 - `QueryBuilder::build` is deprecated; it returns the builder unchanged (refs #85)
 - concurrent first calls to `Client::object_types` share one fetch of the schema and content types instead of each fetching both (fixes #85)
