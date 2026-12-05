@@ -58,7 +58,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
 
     let mut config = ClientConfig::new(url, token).with_http_hooks(hook);
-    if env::var("NAUTOBOT_INSECURE").is_ok() {
+    if env::var("NAUTOBOT_INSECURE").as_deref() == Ok("1") {
         config = config.with_ssl_verification(false);
     }
 

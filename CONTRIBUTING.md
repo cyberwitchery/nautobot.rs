@@ -11,7 +11,7 @@ cargo clippy --all-targets --all-features
 cargo fmt --all
 ```
 
-msrv: rust 1.85+
+msrv: rust 1.91+
 
 first builds on a new machine or fresh checkout are slow because the dependency cache is cold.
 
@@ -70,35 +70,10 @@ ci enforces a minimum line coverage of 75% while excluding generated code.
 3. consistency
 4. stability
 
-## release checklist (maintainers)
+## releasing
 
-1. update `CHANGELOG.md`
-2. bump versions in `Cargo.toml`
-3. bump `nautobot-openapi` in `[workspace.dependencies]`
-4. regenerate openapi bindings
-5. run tests and coverage
-6. publish crates
+see the release section of [`docs/dev.md`](docs/dev.md#release).
 
 ## issue reporting
 
 use https://github.com/cyberwitchery/nautobot.rs/issues
-
-## local release
-
-run:
-
-```bash
-./scripts/release_local.sh
-```
-
-set `SKIP_COVERAGE=1` to skip coverage.
-
-notes:
-- publish `nautobot-openapi` before `nautobot`
-- the script uses `cargo package -p nautobot --no-verify` for local packaging
-
-## release automation
-
-we publish from tags matching `v*` (for example, `v0.1.0`).
-
-the release workflow expects a repository secret named `CARGO_REGISTRY_TOKEN`.

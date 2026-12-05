@@ -13,7 +13,7 @@ add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-nautobot = "0.4"
+nautobot = "0.11"
 tokio = { version = "1.0", features = ["full"] }
 ```
 
@@ -21,7 +21,7 @@ optional tracing instrumentation:
 
 ```toml
 [dependencies]
-nautobot = { version = "0.4", features = ["tracing"] }
+nautobot = { version = "0.11", features = ["tracing"] }
 ```
 
 ## usage

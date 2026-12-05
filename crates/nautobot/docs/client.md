@@ -6,7 +6,7 @@ this crate provides a typed, ergonomic client for the nautobot rest api.
 
 ```toml
 [dependencies]
-nautobot = "0.4"
+nautobot = "0.11"
 tokio = { version = "1.0", features = ["full"] }
 ```
 
@@ -14,7 +14,7 @@ optional tracing instrumentation:
 
 ```toml
 [dependencies]
-nautobot = { version = "0.4", features = ["tracing"] }
+nautobot = { version = "0.11", features = ["tracing"] }
 tokio = { version = "1.0", features = ["full"] }
 tracing-subscriber = "0.3"
 ```
@@ -67,6 +67,15 @@ fn example() {
 }
 ```
 
+## retries
+
+a request that times out, fails to connect, or gets a 429 or 5xx is retried up to
+`with_max_retries(n)` times (default 3). only `GET` and `DELETE` requests and
+`graphql().query`/`query_typed` are retried; `POST`, `PUT` and `PATCH` are sent once,
+including `extras().run_graphql_query()`. `extras().download_file_proxy()` sends its request
+directly and is never retried. the first retry waits 200ms, each further one twice as long,
+plus up to 25% jitter (at most 500ms), capped at 30s.
+
 ## http customization hooks
 
 for cross-cutting behavior, you can inject a prebuilt `reqwest::Client`,
@@ -108,7 +117,7 @@ fn example() -> Result<(), Box<dyn std::error::Error>> {
 
 precedence and behavior:
 - `with_http_client(...)` takes precedence over `with_http_client_builder(...)`.
-- hooks run for all client-driven HTTP requests (`Resource<T>`, special endpoint helpers, and `request_raw`).
+- hooks run for all client-driven HTTP requests (`Resource<T>`, special endpoint helpers, and `request_raw`), except `extras().download_file_proxy()`.
 - hooks are additive with tracing; they can be used independently or together.
 
 safety notes:
@@ -165,6 +174,11 @@ while let Some(page) = paginator.next_page().await? {
 # }
 ```
 
+`next_page()` follows each page's `next` link against the client's base url: only the
+path after `/api/` and the query are kept, so the host and scheme nautobot puts in the
+link are ignored. an absolute `next` link outside `/api/` fails the following `next_page()`
+with `Error::Pagination`; a relative one is followed as is.
+
 note: for local dev instances with self-signed certs, call `with_ssl_verification(false)` in your config.
 
 ## dynamic resources
@@ -177,6 +191,29 @@ let client = Client::new(ClientConfig::new("https://nautobot.example.com", "toke
 let resource = client.resource("ipam/vrfs/");
 let page = resource.list(None).await?;
 println!("{}", page.count);
+# Ok(())
+# }
+```
+
+## object types
+
+`object_types()` lists every model nautobot knows, with the route that serves it, so a
+model name resolves to a resource and an object url to its model.
+
+```rust,no_run
+use nautobot::{Client, ClientConfig};
+
+# async fn example() -> Result<(), Box<dyn std::error::Error>> {
+let client = Client::new(ClientConfig::new("https://nautobot.example.com", "token"))?;
+let types = client.object_types().await?;
+if let Some(interfaces) = types.resource::<serde_json::Value>("dcim.interface") {
+    let page = interfaces.list(None).await?;
+    println!("{}", page.count);
+}
+let ty = types.for_url(
+    "https://nautobot.example.com/api/dcim/interfaces/3fa85f64-5717-4562-b3fc-2c963f66afa6/",
+);
+println!("{:?}", ty.and_then(|ty| ty.route()));
 # Ok(())
 # }
 ```
@@ -287,6 +324,62 @@ let trace = client.dcim().trace_interface("interface-uuid").await?;
 
 // trace a power port
 let power_trace = client.dcim().trace_power_port("power-port-uuid").await?;
+# Ok(())
+# }
+```
+
+### graphql
+
+`query` returns the response's `data` as json and `query_typed` deserializes it. a
+response with `errors` fails with `Error::ApiError`.
+
+```rust,no_run
+use nautobot::{Client, ClientConfig};
+use serde::Deserialize;
+
+#[derive(Deserialize)]
+struct Devices {
+    devices: Vec<Device>,
+}
+
+#[derive(Deserialize)]
+struct Device {
+    name: Option<String>,
+}
+
+# async fn example() -> Result<(), Box<dyn std::error::Error>> {
+let client = Client::new(ClientConfig::new("https://nautobot.example.com", "token"))?;
+
+let data = client.graphql().query("{ devices { name } }", None).await?;
+println!("{data}");
+
+let variables = serde_json::json!({ "name": ["edge-1"] });
+let devices: Devices = client
+    .graphql()
+    .query_typed(
+        "query ($name: [String]) { devices(name: $name) { name } }",
+        Some(variables),
+    )
+    .await?;
+for device in devices.devices {
+    println!("{}", device.name.unwrap_or_default());
+}
+# Ok(())
+# }
+```
+
+### ui
+
+```rust,no_run
+use nautobot::{Client, ClientConfig};
+use nautobot::ui::RenderJinjaRequest;
+
+# async fn example() -> Result<(), Box<dyn std::error::Error>> {
+let client = Client::new(ClientConfig::new("https://nautobot.example.com", "token"))?;
+
+let request = RenderJinjaRequest::new("{{ 1 + 1 }}".to_string());
+let rendered = client.ui().render_jinja_template(&request).await?;
+println!("{}", rendered.rendered_template.unwrap_or_default());
 # Ok(())
 # }
 ```

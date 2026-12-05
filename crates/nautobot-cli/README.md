@@ -6,20 +6,28 @@ a command-line interface (cli) for interacting with [nautobot](https://nautobot.
 
 ## install
 
-you can install the cli directly from crates.io (once published) or build it from source.
+from crates.io, or from a checkout of this repo:
 
 ```bash
 cargo install nautobot-cli
+cargo install --path crates/nautobot-cli
 ```
 
 ## configuration
 
-the cli uses environment variables for configuration. you must set these before running commands:
+the url and token come from, highest precedence first:
+
+1. the `--url` and `--token` flags
+2. the `NAUTOBOT_URL` and `NAUTOBOT_TOKEN` environment variables
+3. a profile in `nautobot-cli/config.toml` under the platform config dir (`~/.config` on
+   linux, `~/Library/Application Support` on macos), picked with `--profile` (default: `default`)
 
 ```bash
 export NAUTOBOT_URL=https://nautobot.example.com
 export NAUTOBOT_TOKEN=your-api-token
 ```
+
+see [`docs/cli.md`](docs/cli.md) for the profile format.
 
 ## usage
 
@@ -43,8 +51,8 @@ most resources support `list`, `get`, `create`, `update`, and `delete` operation
 # list all devices
 nautobot-cli dcim devices list
 
-# list all sites
-nautobot-cli dcim sites list
+# list all locations
+nautobot-cli dcim locations list
 ```
 
 #### get a specific resource
@@ -60,7 +68,7 @@ nautobot-cli dcim devices get <device-uuid>
 create a new resource using a json payload:
 
 ```bash
-nautobot-cli extras tags create --json '{"name": "production", "slug": "prod", "content_types": ["dcim.device"]}'
+nautobot-cli extras tags create --json '{"name": "production", "content_types": ["dcim.device"]}'
 ```
 
 ### help
