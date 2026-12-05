@@ -19,3 +19,7 @@ cargo run -p nautobot --example raw_request
 ```bash
 cargo run -p nautobot --example hooks
 ```
+
+```bash
+cargo run -p nautobot --example graphql_query
+```

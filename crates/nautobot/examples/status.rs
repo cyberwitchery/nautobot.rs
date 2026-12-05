@@ -7,7 +7,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let token = env::var("NAUTOBOT_TOKEN").expect("NAUTOBOT_TOKEN must be set");
 
     let mut config = ClientConfig::new(url, token);
-    if env::var("NAUTOBOT_INSECURE").is_ok() {
+    if env::var("NAUTOBOT_INSECURE").as_deref() == Ok("1") {
         config = config.with_ssl_verification(false);
     }
 

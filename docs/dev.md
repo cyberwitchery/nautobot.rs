@@ -36,3 +36,18 @@ open locally:
 ## local nautobot
 
 see `docs/local-nautobot.md`.
+
+## release
+
+1. bump the version in one commit:
+   - `[workspace.package]` and the `nautobot-openapi` entry of `[workspace.dependencies]` in `Cargo.toml`
+   - the `nautobot` dependency in `crates/nautobot-cli/Cargo.toml`
+   - `CHANGELOG.md`: add `## [X.Y.Z] - YYYY-MM-DD` under `## [unreleased]`, and its compare link at the bottom
+   - `docs/compat.md`: add a row for the version with the `main` row's pin, and keep the `main` row
+2. run `./scripts/release_local.sh` (needs `rg` and `cargo-llvm-cov`; `SKIP_COVERAGE=1` skips coverage).
+   it stops if `docs/compat.md` lacks either row, then runs fmt, clippy, tests and coverage,
+   builds in release mode and packages the three crates.
+3. push a `vX.Y.Z` tag. `.github/workflows/release.yml` attests provenance and an sbom for
+   each crate, attaches the sboms to the github release, builds the docs, runs the tests,
+   and publishes `nautobot-openapi`, `nautobot` and `nautobot-cli` in that order. it needs
+   the `CARGO_REGISTRY_TOKEN` repository secret.

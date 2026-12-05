@@ -113,7 +113,7 @@ see https://openapi-generator.tech/docs/generators/rust
 
 | variable | default | description |
 |----------|---------|-------------|
-| `NAUTOBOT_URL` | `http://localhost:8080` | nautobot instance url |
+| `NAUTOBOT_URL` | `http://localhost:8000` | nautobot instance url |
 | `NAUTOBOT_TOKEN` | (none) | api token for authenticated schema access |
 | `OPENAPI_GENERATOR_VERSION` | `v6.6.0` | openapi-generator docker tag |
 | `OPENAPI_GENERATOR_IMAGE` | `openapitools/openapi-generator-cli:${VERSION}` | full docker image |

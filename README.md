@@ -14,7 +14,7 @@ add to `Cargo.toml`:
 
 ```toml
 [dependencies]
-nautobot = "0.4"
+nautobot = "0.11"
 tokio = { version = "1.0", features = ["full"] }
 ```
 
@@ -44,10 +44,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ### ergonomic helpers
 
+with `client` from the quick start:
+
 ```rust
-# use nautobot::{Client, ClientConfig};
-# async fn example() -> Result<(), Box<dyn std::error::Error>> {
-# let client = Client::new(ClientConfig::new("https://nautobot.example.com", "token"))?;
 // ipam: list available ips in a prefix
 let available_ips = client.ipam().list_available_ips_in_prefix("prefix-uuid", None).await?;
 println!("available ips: {}", available_ips.count);
@@ -63,8 +62,6 @@ let response = client.extras().run_job("job-uuid", &JobInputRequest::new()).awai
 // any model by name, e.g. the target of a generic reference
 let types = client.object_types().await?;
 let interfaces = types.resource::<serde_json::Value>("virtualization.vminterface");
-# Ok(())
-# }
 ```
 
 ### cli
@@ -84,15 +81,15 @@ cargo run -p nautobot-cli -- dcim devices list
 cargo run -p nautobot-cli -- dcim devices get <uuid>
 
 # create a resource from json
-cargo run -p nautobot-cli -- extras tags create --json '{"name":"test","slug":"test","content_types":["dcim.device"]}'
+cargo run -p nautobot-cli -- extras tags create --json '{"name":"test","content_types":["dcim.device"]}'
 ```
 
 ## features
 
-- **full api coverage** via generated openapi bindings
+- **every rest endpoint** of the pinned nautobot version via the generated `nautobot-openapi` bindings
 - **ergonomic typed helpers** for dcim, ipam, extras, circuits, cloud, and more
 - **special endpoints**: trace, available-ips, job execution, git sync, etc.
-- **pagination support** with async iterator
+- **pagination**: `Paginator` fetches one page per `next_page()` call, or every page with `collect_all()`
 - **configurable retry logic** and timeout handling
 - **tracing**: optional `tracing` feature for request lifecycle instrumentation
 - **hooks**: `HttpHooks` trait for observing and mutating requests/responses

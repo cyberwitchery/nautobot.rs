@@ -8,7 +8,7 @@
 #   ./scripts/regen.sh [NAUTOBOT_URL]
 #
 # Environment variables:
-#   NAUTOBOT_URL: URL of the Nautobot instance (default: http://localhost:8080)
+#   NAUTOBOT_URL: URL of the Nautobot instance (default: http://localhost:8000)
 #   NAUTOBOT_TOKEN: Optional API token for authenticated access
 #   OPENAPI_GENERATOR_VERSION: Generator version (default: v6.6.0)
 #   SKIP_IDEMPOTENCY: Set to 1 to skip idempotency check
@@ -20,7 +20,7 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 cd "${REPO_ROOT}"
 
-NAUTOBOT_URL="${1:-${NAUTOBOT_URL:-http://localhost:8080}}"
+NAUTOBOT_URL="${1:-${NAUTOBOT_URL:-http://localhost:8000}}"
 
 echo "=== Nautobot OpenAPI Regeneration ==="
 echo "Target: ${NAUTOBOT_URL}"

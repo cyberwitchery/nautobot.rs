@@ -5,12 +5,12 @@
 #   ./scripts/fetch_schema.sh [NAUTOBOT_URL]
 #
 # environment variables:
-#   NAUTOBOT_URL: URL of the Nautobot instance (default: http://localhost:8080)
+#   NAUTOBOT_URL: URL of the Nautobot instance (default: http://localhost:8000)
 #   NAUTOBOT_TOKEN: Optional API token for authenticated access
 
 set -euo pipefail
 
-NAUTOBOT_URL="${1:-${NAUTOBOT_URL:-http://localhost:8080}}"
+NAUTOBOT_URL="${1:-${NAUTOBOT_URL:-http://localhost:8000}}"
 SCHEMA_FILE="scripts/openapi-schema.json"
 
 echo "Fetching OpenAPI schema from ${NAUTOBOT_URL}/api/swagger.json..."
