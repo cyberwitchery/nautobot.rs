@@ -588,4 +588,86 @@ mod tests {
             assert_eq!(err.kind(), kind, "{args:?}");
         }
     }
+
+    fn guide_commands(guide: &str) -> Vec<&str> {
+        let mut in_shell = false;
+        guide
+            .lines()
+            .map(str::trim)
+            .filter(|line| {
+                if let Some(lang) = line.strip_prefix("```") {
+                    in_shell = matches!(lang, "bash" | "sh" | "shell");
+                    return false;
+                }
+                in_shell && line.starts_with("nautobot-cli ")
+            })
+            .collect()
+    }
+
+    fn shell_words(line: &str) -> Vec<String> {
+        let mut words = Vec::new();
+        let mut word = None::<String>;
+        let mut chars = line.chars().peekable();
+        while let Some(c) = chars.next() {
+            match c {
+                ' ' | '\t' => words.extend(word.take()),
+                '\\' => {
+                    let next = chars
+                        .next()
+                        .unwrap_or_else(|| panic!("continued line: {line}"));
+                    word.get_or_insert_default().push(next);
+                }
+                '\'' | '"' => {
+                    let word = word.get_or_insert_default();
+                    loop {
+                        match chars.next() {
+                            Some(next) if next == c => break,
+                            Some('\\')
+                                if c == '"' && matches!(chars.peek(), Some('"' | '\\' | '$')) =>
+                            {
+                                word.extend(chars.next())
+                            }
+                            Some(next) => word.push(next),
+                            None => panic!("unterminated {c}: {line}"),
+                        }
+                    }
+                }
+                _ => word.get_or_insert_default().push(c),
+            }
+        }
+        words.extend(word);
+        words
+    }
+
+    #[test]
+    fn shell_words_honour_quotes_and_escapes() {
+        assert_eq!(
+            shell_words(r#"a  --json '{"x": 1}' --q "b c" d\ e "\"f\"" ''"#),
+            [
+                "a",
+                "--json",
+                r#"{"x": 1}"#,
+                "--q",
+                "b c",
+                "d e",
+                r#""f""#,
+                ""
+            ]
+        );
+    }
+
+    #[test]
+    fn every_command_in_the_cli_guide_parses() {
+        let commands = guide_commands(include_str!("../../docs/cli.md"));
+        assert!(!commands.is_empty());
+        let failures: Vec<String> = commands
+            .iter()
+            .filter_map(|line| match parse_cli(shell_words(line)) {
+                // a `--help` example stops at clap's DisplayHelp error by design
+                Err(err) if err.kind() != ErrorKind::DisplayHelp => Some(format!("{line}\n{err}")),
+                _ => None,
+            })
+            .collect();
+        assert!(failures.is_empty(), "{}", failures.join("\n"));
+    }
 }

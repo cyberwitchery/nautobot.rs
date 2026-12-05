@@ -6,7 +6,7 @@ this crate provides a typed, ergonomic client for the nautobot rest api.
 
 ```toml
 [dependencies]
-nautobot = "0.11"
+nautobot = "0.12"
 tokio = { version = "1.0", features = ["full"] }
 ```
 
@@ -383,6 +383,10 @@ println!("{}", rendered.rendered_template.unwrap_or_default());
 # Ok(())
 # }
 ```
+
+### metrics
+
+`client.metrics().metrics()` requests `/api/metrics/`, which nautobot 3.2.8 does not serve, so it fails with a 404. nautobot serves prometheus metrics only at the root `/metrics/`, and only with `NAUTOBOT_METRICS_ENABLED`.
 
 ### extras jobs
 
