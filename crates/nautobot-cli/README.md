@@ -19,7 +19,8 @@ the url and token come from, highest precedence first:
 
 1. the `--url` and `--token` flags
 2. the `NAUTOBOT_URL` and `NAUTOBOT_TOKEN` environment variables
-3. a profile in `~/.config/nautobot-cli/config.toml`, picked with `--profile` (default: `default`)
+3. a profile in `nautobot-cli/config.toml` under the platform config dir (`~/.config` on
+   linux, `~/Library/Application Support` on macos), picked with `--profile` (default: `default`)
 
 ```bash
 export NAUTOBOT_URL=https://nautobot.example.com

@@ -6,7 +6,8 @@ scripts for generating the nautobot openapi client.
 
 ### 1. start nautobot
 
-use the official nautobot-docker setup or similar.
+use the official nautobot-docker setup or similar. nautobot-docker-compose serves on 8080,
+not the scripts' 8000 default: see [`docs/local-nautobot.md`](../docs/local-nautobot.md).
 
 wait until nautobot is ready.
 

@@ -70,9 +70,11 @@ fn example() {
 ## retries
 
 a request that times out, fails to connect, or gets a 429 or 5xx is retried up to
-`with_max_retries(n)` times (default 3). only `GET` and `DELETE` requests and graphql
-queries are retried; `POST`, `PUT` and `PATCH` are sent once. the first retry waits
-200ms, each further one twice as long, plus up to 25% jitter (at most 500ms), capped at 30s.
+`with_max_retries(n)` times (default 3). only `GET` and `DELETE` requests and
+`graphql().query`/`query_typed` are retried; `POST`, `PUT` and `PATCH` are sent once,
+including `extras().run_graphql_query()`. `extras().download_file_proxy()` sends its request
+directly and is never retried. the first retry waits 200ms, each further one twice as long,
+plus up to 25% jitter (at most 500ms), capped at 30s.
 
 ## http customization hooks
 
@@ -115,7 +117,7 @@ fn example() -> Result<(), Box<dyn std::error::Error>> {
 
 precedence and behavior:
 - `with_http_client(...)` takes precedence over `with_http_client_builder(...)`.
-- hooks run for all client-driven HTTP requests (`Resource<T>`, special endpoint helpers, and `request_raw`).
+- hooks run for all client-driven HTTP requests (`Resource<T>`, special endpoint helpers, and `request_raw`), except `extras().download_file_proxy()`.
 - hooks are additive with tracing; they can be used independently or together.
 
 safety notes:
@@ -174,8 +176,8 @@ while let Some(page) = paginator.next_page().await? {
 
 `next_page()` follows each page's `next` link against the client's base url: only the
 path after `/api/` and the query are kept, so the host and scheme nautobot puts in the
-link are ignored. a `next` link outside `/api/` fails the following `next_page()` with
-`Error::Pagination`.
+link are ignored. an absolute `next` link outside `/api/` fails the following `next_page()`
+with `Error::Pagination`; a relative one is followed as is.
 
 note: for local dev instances with self-signed certs, call `with_ssl_verification(false)` in your config.
 
@@ -208,7 +210,9 @@ if let Some(interfaces) = types.resource::<serde_json::Value>("dcim.interface") 
     let page = interfaces.list(None).await?;
     println!("{}", page.count);
 }
-let ty = types.for_url("https://nautobot.example.com/api/dcim/interfaces/some-uuid/");
+let ty = types.for_url(
+    "https://nautobot.example.com/api/dcim/interfaces/3fa85f64-5717-4562-b3fc-2c963f66afa6/",
+);
 println!("{:?}", ty.and_then(|ty| ty.route()));
 # Ok(())
 # }
@@ -364,7 +368,7 @@ for device in devices.devices {
 # }
 ```
 
-### metrics and ui
+### ui
 
 ```rust,no_run
 use nautobot::{Client, ClientConfig};
@@ -372,10 +376,6 @@ use nautobot::ui::RenderJinjaRequest;
 
 # async fn example() -> Result<(), Box<dyn std::error::Error>> {
 let client = Client::new(ClientConfig::new("https://nautobot.example.com", "token"))?;
-
-// prometheus text format
-let metrics = client.metrics().metrics().await?;
-println!("{}", metrics.lines().count());
 
 let request = RenderJinjaRequest::new("{{ 1 + 1 }}".to_string());
 let rendered = client.ui().render_jinja_template(&request).await?;
