@@ -1,9 +1,10 @@
 use reqwest::Method;
 use serde_json::Value;
 
+use crate::ApiClient;
 use crate::config::{ConfigFile, config_path, validate_profile};
-use crate::{ApiClient, ConfigAction, ResourceAction};
 
+use super::commands::{ConfigAction, ResourceAction};
 use super::output::{OutputConfig, print_dry_run, print_output};
 use super::resources::{ResourceEntry, find_resource_path, resource_path_with_id};
 use super::util::{append_query, load_json, normalize_api_path, request_raw_with_context};
@@ -173,8 +174,8 @@ pub(crate) async fn handle_resource_action(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::JsonInput;
-    use crate::cli::DCIM_RESOURCES;
+    use crate::cli::commands::JsonInput;
+    use crate::cli::resources::DCIM_RESOURCES;
     use crate::cli::test_util::*;
     use serde_json::json;
 

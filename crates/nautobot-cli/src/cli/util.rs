@@ -4,7 +4,8 @@ use serde_json::Value;
 use std::fmt;
 use std::fs;
 
-use crate::{ApiClient, GraphqlInput, JsonInput, JsonInputOptional};
+use super::commands::{GraphqlInput, JsonInput, JsonInputOptional};
+use crate::ApiClient;
 
 #[derive(Debug)]
 struct RequestError {

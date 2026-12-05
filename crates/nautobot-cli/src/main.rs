@@ -3,15 +3,7 @@
 mod cli;
 mod config;
 
-use clap::{Args, Parser, Subcommand};
-use cli::{
-    CIRCUITS_RESOURCES, CLOUD_RESOURCES, DCIM_RESOURCES, EXTRAS_RESOURCES, IPAM_RESOURCES,
-    OutputConfig, OutputFormat, TENANCY_RESOURCES, USERS_RESOURCES, VIRTUALIZATION_RESOURCES,
-    WIRELESS_RESOURCES, append_query, build_schema_path, handle_config_command,
-    handle_resource_group, load_graphql_query, load_graphql_vars, load_json_optional,
-    normalize_api_path, print_dry_run, print_output, print_resources, request_raw_with_context,
-    wrap_request_error,
-};
+use cli::{Commands, OutputConfig, OutputFormat, dispatch, handle_config_command, parse_cli};
 use config::{ConfigError, Profile, load_config};
 use nautobot::{Client, ClientConfig};
 use reqwest::{
@@ -19,7 +11,6 @@ use reqwest::{
     header::{HeaderMap, HeaderName, HeaderValue},
 };
 use serde_json::Value;
-use std::path::PathBuf;
 use std::str::FromStr;
 use std::time::Duration;
 
@@ -129,235 +120,6 @@ impl FromStr for RequestHeader {
     }
 }
 
-#[derive(Parser)]
-#[command(name = "nautobot-cli")]
-#[command(about = "cli client for the nautobot api", long_about = None)]
-struct Cli {
-    /// Nautobot instance URL (overrides config file)
-    #[arg(short, long, env = "NAUTOBOT_URL")]
-    url: Option<String>,
-
-    /// API token (overrides config file)
-    #[arg(short, long, env = "NAUTOBOT_TOKEN")]
-    token: Option<String>,
-
-    /// config profile to use (default: "default")
-    #[arg(short, long, default_value = "default")]
-    profile: String,
-
-    /// output format (json, yaml, table)
-    #[arg(long, value_enum)]
-    output: Option<OutputFormat>,
-
-    /// select a field from the response (dot path)
-    #[arg(long)]
-    select: Option<String>,
-
-    /// columns to show in table output (comma-separated)
-    #[arg(long, value_delimiter = ',')]
-    columns: Option<Vec<String>>,
-
-    /// maximum columns in table output (default: 6)
-    #[arg(long, default_value = "6")]
-    max_columns: usize,
-
-    /// print the request and skip write operations
-    #[arg(long)]
-    dry_run: bool,
-
-    #[command(subcommand)]
-    command: Commands,
-}
-
-#[derive(Subcommand)]
-enum ConfigAction {
-    /// show the resolved configuration for a profile
-    Show,
-    /// list all available profiles
-    List,
-    /// validate a profile configuration
-    Validate,
-    /// show the config file path
-    Path,
-}
-
-#[derive(Subcommand)]
-enum Commands {
-    /// manage configuration profiles
-    Config {
-        #[command(subcommand)]
-        action: ConfigAction,
-    },
-    /// list resources by group (or all resources)
-    Resources {
-        /// resource group name (dcim, ipam, circuits, cloud, tenancy, extras, users, virtualization, wireless)
-        group: Option<String>,
-    },
-    /// DCIM resources (devices, racks, interfaces, ...)
-    Dcim {
-        resource: String,
-        #[command(subcommand)]
-        action: ResourceAction,
-    },
-    /// IPAM resources (prefixes, addresses, vlans, ...)
-    Ipam {
-        resource: String,
-        #[command(subcommand)]
-        action: ResourceAction,
-    },
-    /// Circuits resources (providers, circuits, ...)
-    Circuits {
-        resource: String,
-        #[command(subcommand)]
-        action: ResourceAction,
-    },
-    /// Cloud resources (accounts, networks, services, ...)
-    Cloud {
-        resource: String,
-        #[command(subcommand)]
-        action: ResourceAction,
-    },
-    /// Tenancy resources (tenants, contacts, ...)
-    Tenancy {
-        resource: String,
-        #[command(subcommand)]
-        action: ResourceAction,
-    },
-    /// Extras resources (tags, jobs, custom fields, ...)
-    Extras {
-        resource: String,
-        #[command(subcommand)]
-        action: ResourceAction,
-    },
-    /// Users resources (users, groups, tokens, ...)
-    Users {
-        resource: String,
-        #[command(subcommand)]
-        action: ResourceAction,
-    },
-    /// Virtualization resources (clusters, vms, ...)
-    Virtualization {
-        resource: String,
-        #[command(subcommand)]
-        action: ResourceAction,
-    },
-    /// Wireless resources (profiles, networks, ...)
-    Wireless {
-        resource: String,
-        #[command(subcommand)]
-        action: ResourceAction,
-    },
-    /// fetch current user config
-    UsersConfig,
-    /// fetch Nautobot status
-    Status,
-    /// list every model with the route that serves it
-    Types,
-    /// fetch OpenAPI schema
-    Schema {
-        /// schema format (json, yaml)
-        #[arg(long)]
-        format: Option<String>,
-    },
-    /// run a read-only graphql query
-    Graphql {
-        #[command(flatten)]
-        input: GraphqlInput,
-    },
-    /// find a device connected to a peer device/interface
-    ConnectedDevice {
-        /// peer device name
-        #[arg(long)]
-        peer_device: String,
-        /// peer interface name
-        #[arg(long)]
-        peer_interface: String,
-    },
-    /// fetch Prometheus metrics
-    Metrics,
-    /// make a raw API request (covers all endpoints)
-    Raw {
-        /// HTTP method (GET, POST, PATCH, PUT, DELETE)
-        #[arg(long)]
-        method: String,
-        /// API path, e.g. "dcim/devices/"
-        #[arg(long)]
-        path: String,
-        /// query string parameters (repeatable key=value)
-        #[arg(long = "query")]
-        query: Vec<String>,
-        /// request header (repeatable NAME: VALUE)
-        #[arg(short = 'H', long = "header", value_name = "NAME: VALUE")]
-        headers: Vec<RequestHeader>,
-        #[command(flatten)]
-        input: JsonInputOptional,
-    },
-}
-
-#[derive(Subcommand)]
-enum ResourceAction {
-    /// list resources
-    List {
-        /// query string parameters (repeatable key=value)
-        #[arg(long = "query")]
-        query: Vec<String>,
-    },
-    /// get a resource by id (UUID string)
-    Get { id: String },
-    /// create a resource
-    Create {
-        #[command(flatten)]
-        input: JsonInput,
-    },
-    /// update a resource (PUT)
-    Update {
-        id: String,
-        #[command(flatten)]
-        input: JsonInput,
-    },
-    /// patch a resource
-    Patch {
-        id: String,
-        #[command(flatten)]
-        input: JsonInput,
-    },
-    /// delete a resource
-    Delete { id: String },
-}
-
-#[derive(Args, Debug)]
-struct JsonInput {
-    /// JSON payload string
-    #[arg(long, required_unless_present = "file")]
-    json: Option<String>,
-    /// JSON payload file path
-    #[arg(long, required_unless_present = "json")]
-    file: Option<PathBuf>,
-}
-
-#[derive(Args, Debug)]
-struct JsonInputOptional {
-    /// JSON payload string
-    #[arg(long)]
-    json: Option<String>,
-    /// JSON payload file path
-    #[arg(long)]
-    file: Option<PathBuf>,
-}
-
-#[derive(Args, Debug)]
-struct GraphqlInput {
-    /// GraphQL query string
-    #[arg(long, required_unless_present = "query_file")]
-    query: Option<String>,
-    /// GraphQL query file path
-    #[arg(long, required_unless_present = "query")]
-    query_file: Option<PathBuf>,
-    /// JSON variables payload
-    #[arg(long)]
-    vars: Option<String>,
-}
-
 fn resolve_token(
     cli_token: Option<String>,
     profile: &Profile,
@@ -370,7 +132,7 @@ fn resolve_token(
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let cli = Cli::parse();
+    let cli = parse_cli(std::env::args_os()).unwrap_or_else(|err| err.exit());
 
     let config_file = match load_config() {
         Ok(cf) => cf,
@@ -452,157 +214,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         dry_run: cli.dry_run,
     };
 
-    match cli.command {
-        Commands::Config { .. } => unreachable!(), // handled above
-        Commands::Resources { group } => {
-            print_resources(group.as_deref());
-        }
-        Commands::Dcim { resource, action } => {
-            handle_resource_group(&api, &output, "dcim", DCIM_RESOURCES, &resource, action).await?;
-        }
-        Commands::Ipam { resource, action } => {
-            handle_resource_group(&api, &output, "ipam", IPAM_RESOURCES, &resource, action).await?;
-        }
-        Commands::Circuits { resource, action } => {
-            handle_resource_group(
-                &api,
-                &output,
-                "circuits",
-                CIRCUITS_RESOURCES,
-                &resource,
-                action,
-            )
-            .await?;
-        }
-        Commands::Cloud { resource, action } => {
-            handle_resource_group(&api, &output, "cloud", CLOUD_RESOURCES, &resource, action)
-                .await?;
-        }
-        Commands::Tenancy { resource, action } => {
-            handle_resource_group(
-                &api,
-                &output,
-                "tenancy",
-                TENANCY_RESOURCES,
-                &resource,
-                action,
-            )
-            .await?;
-        }
-        Commands::Extras { resource, action } => {
-            handle_resource_group(&api, &output, "extras", EXTRAS_RESOURCES, &resource, action)
-                .await?;
-        }
-        Commands::Users { resource, action } => {
-            handle_resource_group(&api, &output, "users", USERS_RESOURCES, &resource, action)
-                .await?;
-        }
-        Commands::Virtualization { resource, action } => {
-            handle_resource_group(
-                &api,
-                &output,
-                "virtualization",
-                VIRTUALIZATION_RESOURCES,
-                &resource,
-                action,
-            )
-            .await?;
-        }
-        Commands::Wireless { resource, action } => {
-            handle_resource_group(
-                &api,
-                &output,
-                "wireless",
-                WIRELESS_RESOURCES,
-                &resource,
-                action,
-            )
-            .await?;
-        }
-        Commands::UsersConfig => {
-            let response =
-                request_raw_with_context(&api, Method::GET, "users/config/", None).await?;
-            print_output(&response, &output)?;
-        }
-        Commands::Status => {
-            let value = api
-                .status()
-                .await
-                .map_err(|err| wrap_request_error(Method::GET, "status/", err))?;
-            print_output(&value, &output)?;
-        }
-        Commands::Types => {
-            let value = api
-                .object_types()
-                .await
-                .map_err(|err| wrap_request_error(Method::GET, "swagger.json", err))?;
-            print_output(&value, &output)?;
-        }
-        Commands::Schema { format } => {
-            let schema_path = build_schema_path(format.as_deref())?;
-            let value = api
-                .schema(format.as_deref(), None)
-                .await
-                .map_err(|err| wrap_request_error(Method::GET, &schema_path, err))?;
-            print_output(&value, &output)?;
-        }
-        Commands::Graphql { input } => {
-            let query = load_graphql_query(&input)?;
-            let vars = load_graphql_vars(&input)?;
-            let response = api
-                .graphql(&query, vars.as_ref())
-                .await
-                .map_err(|err| wrap_request_error(Method::POST, "graphql/", err))?;
-            print_output(&response, &output)?;
-        }
-        Commands::ConnectedDevice {
-            peer_device,
-            peer_interface,
-        } => {
-            let path = append_query(
-                "dcim/connected-device/",
-                &[
-                    format!("peer_device={}", peer_device),
-                    format!("peer_interface={}", peer_interface),
-                ],
-            )?;
-            let response = request_raw_with_context(&api, Method::GET, &path, None).await?;
-            print_output(&response, &output)?;
-        }
-        Commands::Metrics => {
-            let value = api
-                .metrics()
-                .await
-                .map_err(|err| wrap_request_error(Method::GET, "metrics/", err))?;
-            print_output(&value, &output)?;
-        }
-        Commands::Raw {
-            method,
-            path,
-            query,
-            headers: _,
-            input,
-        } => {
-            let method = Method::from_bytes(method.as_bytes())?;
-            let body: Option<Value> = load_json_optional(&input)?;
-            let path = normalize_api_path(&path);
-            let full_path = append_query(&path, &query)?;
-            if output.dry_run && method != Method::GET {
-                print_dry_run(method, &full_path, None, body.as_ref())?;
-            } else {
-                let response =
-                    request_raw_with_context(&api, method, &full_path, body.as_ref()).await?;
-                print_output(&response, &output)?;
-            }
-        }
-    }
-
-    Ok(())
+    dispatch(&api, &output, cli.command).await
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use clap::Parser;
+    use cli::commands::{Cli, ConfigAction, JsonInput, ResourceAction};
     use cli::test_util::output_config;
     use cli::{format_output, handle_resource_action};
     use serde_json::json;
@@ -687,33 +306,6 @@ mod tests {
                 assert_eq!(group.as_deref(), Some("dcim"));
             }
             _ => panic!("expected resources command"),
-        }
-    }
-
-    #[test]
-    fn parse_dcim_list_command_with_query() {
-        let mut args = base_args();
-        args.extend([
-            "dcim",
-            "devices",
-            "list",
-            "--query",
-            "name=leaf-1",
-            "--query",
-            "limit=5",
-        ]);
-        let cli = parse_args(&args);
-        match cli.command {
-            Commands::Dcim { resource, action } => {
-                assert_eq!(resource, "devices");
-                match action {
-                    ResourceAction::List { query } => {
-                        assert_eq!(query, vec!["name=leaf-1", "limit=5"]);
-                    }
-                    _ => panic!("expected list action"),
-                }
-            }
-            _ => panic!("expected dcim command"),
         }
     }
 

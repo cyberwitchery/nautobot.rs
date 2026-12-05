@@ -66,6 +66,7 @@ when adding a new endpoint wrapper in `crates/nautobot/src/{dcim,ipam}/`:
 - keep signatures consistent.
 - update `mod.rs` to export the api type and request/response structs.
 - note: `Resource::paginate` returns `Result<Paginator<T>>`.
+- a special endpoint (any method beyond crud) gets a cli command: a variant of the app's enum in `crates/nautobot-cli/src/cli/commands.rs` named like the method (`DcimCommand::TraceInterface` is `nautobot-cli dcim trace-interface`); dispatch it in `cli/dispatch.rs` and add a row to that module's request table test.
 
 ## documentation expectations
 - add rustdoc for public apis and examples.

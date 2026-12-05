@@ -1,19 +1,14 @@
+pub(crate) mod commands;
+mod dispatch;
 mod handlers;
 mod output;
 mod resources;
 mod util;
 
-pub(crate) use handlers::{handle_config_command, handle_resource_group};
-pub(crate) use output::{OutputConfig, OutputFormat, print_dry_run, print_output};
-pub(crate) use resources::{
-    CIRCUITS_RESOURCES, CLOUD_RESOURCES, DCIM_RESOURCES, EXTRAS_RESOURCES, IPAM_RESOURCES,
-    TENANCY_RESOURCES, USERS_RESOURCES, VIRTUALIZATION_RESOURCES, WIRELESS_RESOURCES,
-    print_resources,
-};
-pub(crate) use util::{
-    append_query, build_schema_path, load_graphql_query, load_graphql_vars, load_json_optional,
-    normalize_api_path, request_raw_with_context, wrap_request_error,
-};
+pub(crate) use commands::{Commands, parse_cli};
+pub(crate) use dispatch::dispatch;
+pub(crate) use handlers::handle_config_command;
+pub(crate) use output::{OutputConfig, OutputFormat};
 
 #[cfg(test)]
 pub(crate) use handlers::handle_resource_action;
