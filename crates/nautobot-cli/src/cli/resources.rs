@@ -1,7 +1,7 @@
 #[derive(Clone, Copy)]
 pub(crate) struct ResourceEntry {
-    name: &'static str,
-    path: &'static str,
+    pub(super) name: &'static str,
+    pub(super) path: &'static str,
 }
 
 pub(crate) const DCIM_RESOURCES: &[ResourceEntry] = &[

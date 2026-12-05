@@ -128,6 +128,63 @@ create:
 nautobot-cli extras tags create --json '{"name":"test","content_types":["dcim.device"]}'
 ```
 
+## special endpoints
+
+endpoints beyond crud are subcommands of their app, named after the library method that calls them (`nautobot-cli <app> --help` lists them). every other word after the app is a resource name. commands that send a request body take `--json` or `--file`; list commands take repeatable `--query key=value`; writes honour `--dry-run`.
+
+```bash
+# circuits
+nautobot-cli circuits trace-circuit-termination <uuid>
+
+# core and ui
+nautobot-cli core render-jinja-template --json '{"template_code":"{{ 1 + 1 }}","context":{}}'
+nautobot-cli ui render-jinja-template --json '{"template_code":"{{ 1 + 1 }}","context":{}}'
+
+# dcim
+nautobot-cli dcim get-connected-device --peer-device leaf-1 --peer-interface eth0
+nautobot-cli dcim get-device-napalm <uuid>
+nautobot-cli dcim list-front-port-paths <uuid>
+nautobot-cli dcim list-rear-port-paths <uuid>
+nautobot-cli dcim list-rack-elevation <uuid> --query face=front
+nautobot-cli dcim list-location-stats <uuid>
+nautobot-cli dcim trace-interface <uuid>
+nautobot-cli dcim trace-console-port <uuid>
+nautobot-cli dcim trace-console-server-port <uuid>
+nautobot-cli dcim trace-power-port <uuid>
+nautobot-cli dcim trace-power-outlet <uuid>
+nautobot-cli dcim trace-power-feed <uuid>
+
+# extras
+nautobot-cli extras sync-git-repository <uuid>
+nautobot-cli extras run-graphql-query <uuid> --json '{"variables":{}}'
+nautobot-cli extras list-job-result-logs <uuid>
+nautobot-cli extras run-job <uuid> --json '{"data":{}}'
+nautobot-cli extras run-job-by-name <name> --json '{"data":{}}'
+nautobot-cli extras get-job-by-name <name>
+nautobot-cli extras list-job-notes-by-name <name>
+nautobot-cli extras create-job-note-by-name <name> --json '{"note":"ran by hand"}'
+nautobot-cli extras list-job-variables <uuid>
+nautobot-cli extras list-job-variables-by-name <name>
+nautobot-cli extras approve-scheduled-job <uuid>
+nautobot-cli extras deny-scheduled-job <uuid>
+nautobot-cli extras dry-run-scheduled-job <uuid>
+nautobot-cli extras check-secret <uuid>
+nautobot-cli extras list-dynamic-group-members <uuid>
+
+# ipam
+nautobot-cli ipam list-available-ips-in-prefix <uuid>
+nautobot-cli ipam allocate-ips-in-prefix <uuid> --json '[{"status":"<status uuid>"}]'
+nautobot-cli ipam list-available-prefixes-in-prefix <uuid>
+nautobot-cli ipam allocate-prefixes-in-prefix <uuid> --json '{"prefix_length":28,"status":"<status uuid>"}'
+nautobot-cli ipam list-available-vlans-in-group <uuid>
+nautobot-cli ipam allocate-vlans-in-group <uuid> --json '[{"name":"v100","status":"<status uuid>"}]'
+
+# users
+nautobot-cli users get-config
+```
+
+file proxy downloads return a file rather than json, so they have no command; use the library's `download_file_proxy`.
+
 ## output formats
 
 ```bash

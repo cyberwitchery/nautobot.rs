@@ -11,6 +11,8 @@
 ### cli
 - `raw` accepts repeatable `-H`/`--header "name: value"` request headers (refs #84)
 - table output over a list of plain values with `--columns` (e.g. `--select results.id --columns id`) prints the values instead of only the header line. a single name heads the column; two or more names, a blank name, or a list that mixes plain values with objects or nested lists fall back to `value` (refs #84)
+- every special endpoint except file proxy downloads has a command under its app, named like the library method: `dcim trace-interface ID`, `ipam allocate-ips-in-prefix ID --json ...`, `extras run-job-by-name NAME --json ...`, `extras approve-scheduled-job ID`, and `core`/`ui render-jinja-template --json ...` (fixes #84)
+- **breaking:** `connected-device` is now `dcim get-connected-device` and `users-config` is now `users get-config` (fixes #84)
 
 ### openapi
 - **breaking:** request models (`*Request`, `Patched*Request`) no longer derive `Deserialize`; they are only sent. `nautobot-openapi` builds in about half the time
