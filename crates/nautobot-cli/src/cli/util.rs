@@ -7,14 +7,14 @@ use std::fs;
 use crate::{ApiClient, GraphqlInput, JsonInput, JsonInputOptional};
 
 #[derive(Debug)]
-pub struct RequestError {
+struct RequestError {
     method: Method,
     path: String,
     source: Box<dyn std::error::Error + 'static>,
 }
 
 impl RequestError {
-    pub fn new(
+    fn new(
         method: Method,
         path: impl Into<String>,
         source: Box<dyn std::error::Error + 'static>,
@@ -49,7 +49,7 @@ impl std::error::Error for RequestError {
     }
 }
 
-pub async fn request_raw_with_context(
+pub(crate) async fn request_raw_with_context(
     client: &impl ApiClient,
     method: Method,
     path: &str,
@@ -61,7 +61,7 @@ pub async fn request_raw_with_context(
         .map_err(|err| wrap_request_error(method, path, err))
 }
 
-pub fn wrap_request_error(
+pub(crate) fn wrap_request_error(
     method: Method,
     path: &str,
     err: Box<dyn std::error::Error + 'static>,
@@ -69,7 +69,7 @@ pub fn wrap_request_error(
     Box::new(RequestError::new(method, path, err))
 }
 
-pub fn normalize_api_path(path: &str) -> String {
+pub(crate) fn normalize_api_path(path: &str) -> String {
     let trimmed = path.trim_start_matches('/');
     match trimmed.strip_prefix("api/") {
         Some(stripped) => stripped.to_string(),
@@ -77,7 +77,7 @@ pub fn normalize_api_path(path: &str) -> String {
     }
 }
 
-pub fn load_json<T>(input: &JsonInput) -> Result<T, Box<dyn std::error::Error>>
+pub(crate) fn load_json<T>(input: &JsonInput) -> Result<T, Box<dyn std::error::Error>>
 where
     T: DeserializeOwned,
 {
@@ -92,7 +92,7 @@ where
     Ok(serde_json::from_str(&content)?)
 }
 
-pub fn load_json_optional<T>(
+pub(crate) fn load_json_optional<T>(
     input: &JsonInputOptional,
 ) -> Result<Option<T>, Box<dyn std::error::Error>>
 where
@@ -112,7 +112,9 @@ where
     }
 }
 
-pub fn load_graphql_query(input: &GraphqlInput) -> Result<String, Box<dyn std::error::Error>> {
+pub(crate) fn load_graphql_query(
+    input: &GraphqlInput,
+) -> Result<String, Box<dyn std::error::Error>> {
     if let Some(query) = &input.query {
         return Ok(query.clone());
     }
@@ -122,7 +124,7 @@ pub fn load_graphql_query(input: &GraphqlInput) -> Result<String, Box<dyn std::e
     Err("Provide --query or --query-file".into())
 }
 
-pub fn load_graphql_vars(
+pub(crate) fn load_graphql_vars(
     input: &GraphqlInput,
 ) -> Result<Option<Value>, Box<dyn std::error::Error>> {
     match &input.vars {
@@ -131,7 +133,10 @@ pub fn load_graphql_vars(
     }
 }
 
-pub fn append_query(path: &str, query: &[String]) -> Result<String, Box<dyn std::error::Error>> {
+pub(crate) fn append_query(
+    path: &str,
+    query: &[String],
+) -> Result<String, Box<dyn std::error::Error>> {
     let pairs = parse_query_pairs(query)?;
     if pairs.is_empty() {
         return Ok(path.to_string());
@@ -142,7 +147,7 @@ pub fn append_query(path: &str, query: &[String]) -> Result<String, Box<dyn std:
     Ok(format!("{}{}{}", path, separator, query_string))
 }
 
-pub fn parse_query_pairs(
+fn parse_query_pairs(
     query: &[String],
 ) -> Result<Vec<(String, String)>, Box<dyn std::error::Error>> {
     let mut pairs = Vec::with_capacity(query.len());
@@ -158,7 +163,9 @@ pub fn parse_query_pairs(
     Ok(pairs)
 }
 
-pub fn build_schema_path(format: Option<&str>) -> Result<String, Box<dyn std::error::Error>> {
+pub(crate) fn build_schema_path(
+    format: Option<&str>,
+) -> Result<String, Box<dyn std::error::Error>> {
     match format.unwrap_or("json") {
         "json" => Ok("swagger.json".to_string()),
         "yaml" => Ok("swagger.yaml".to_string()),
@@ -201,4 +208,181 @@ fn extract_request_id(body: &str) -> Option<String> {
         }
     }
     None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::env;
+
+    #[test]
+    fn load_json_from_inline() {
+        let input = JsonInput {
+            json: Some(r#"{"name":"carrier","slug":"carrier"}"#.to_string()),
+            file: None,
+        };
+        let value: Value = load_json(&input).unwrap();
+        assert_eq!(value["name"], "carrier");
+        assert_eq!(value["slug"], "carrier");
+    }
+
+    #[test]
+    fn load_json_from_file() {
+        let mut path = env::temp_dir();
+        path.push("nautobot-cli-test.json");
+        fs::write(&path, r#"{"name":"carrier","slug":"carrier"}"#).unwrap();
+
+        let input = JsonInput {
+            json: None,
+            file: Some(path.clone()),
+        };
+        let value: Value = load_json(&input).unwrap();
+        assert_eq!(value["name"], "carrier");
+        assert_eq!(value["slug"], "carrier");
+
+        let _ = fs::remove_file(path);
+    }
+
+    #[test]
+    fn load_json_requires_input() {
+        let input = JsonInput {
+            json: None,
+            file: None,
+        };
+        let result: Result<Value, _> = load_json(&input);
+        assert!(result.is_err());
+    }
+
+    #[test]
+    fn load_json_rejects_invalid_json() {
+        let input = JsonInput {
+            json: Some("{invalid}".to_string()),
+            file: None,
+        };
+        let result: Result<Value, _> = load_json(&input);
+        assert!(result.is_err());
+    }
+
+    #[test]
+    fn load_json_optional_handles_none() {
+        let input = JsonInputOptional {
+            json: None,
+            file: None,
+        };
+        let value: Option<Value> = load_json_optional(&input).unwrap();
+        assert!(value.is_none());
+    }
+
+    #[test]
+    fn load_json_optional_rejects_invalid_json() {
+        let input = JsonInputOptional {
+            json: Some("{invalid}".to_string()),
+            file: None,
+        };
+        let result: Result<Option<Value>, _> = load_json_optional(&input);
+        assert!(result.is_err());
+    }
+
+    #[test]
+    fn load_graphql_query_prefers_inline() {
+        let input = GraphqlInput {
+            query: Some("{ devices { name } }".to_string()),
+            query_file: None,
+            vars: None,
+        };
+        let query = load_graphql_query(&input).unwrap();
+        assert_eq!(query, "{ devices { name } }");
+    }
+
+    #[test]
+    fn load_graphql_query_reads_file() {
+        let mut path = env::temp_dir();
+        path.push("nautobot-cli-graphql.graphql");
+        fs::write(&path, "{ devices { name } }").unwrap();
+
+        let input = GraphqlInput {
+            query: None,
+            query_file: Some(path.clone()),
+            vars: None,
+        };
+        let query = load_graphql_query(&input).unwrap();
+        assert_eq!(query, "{ devices { name } }");
+
+        let _ = fs::remove_file(path);
+    }
+
+    #[test]
+    fn load_graphql_vars_parses_json() {
+        let input = GraphqlInput {
+            query: Some("{ devices { name } }".to_string()),
+            query_file: None,
+            vars: Some(r#"{"limit":5}"#.to_string()),
+        };
+        let vars = load_graphql_vars(&input).unwrap().unwrap();
+        assert_eq!(vars["limit"], 5);
+    }
+
+    #[test]
+    fn append_query_encodes_pairs() {
+        let path = "dcim/devices/";
+        let query = vec!["name=leaf 1".to_string(), "limit=5".to_string()];
+        let full = append_query(path, &query).unwrap();
+        assert_eq!(full, "dcim/devices/?name=leaf+1&limit=5");
+    }
+
+    #[test]
+    fn append_query_rejects_missing_value() {
+        let path = "dcim/devices/";
+        let query = vec!["name".to_string()];
+        let result = append_query(path, &query);
+        assert!(result.is_err());
+    }
+
+    #[test]
+    fn append_query_appends_when_query_present() {
+        let path = "dcim/devices/?name=leaf-1";
+        let query = vec!["limit=5".to_string()];
+        let full = append_query(path, &query).unwrap();
+        assert_eq!(full, "dcim/devices/?name=leaf-1&limit=5");
+    }
+
+    #[test]
+    fn parse_query_pairs_rejects_empty_key() {
+        let query = vec!["=value".to_string()];
+        let result = parse_query_pairs(&query);
+        assert!(result.is_err());
+    }
+
+    #[test]
+    fn normalize_api_path_strips_prefix() {
+        assert_eq!(normalize_api_path("api/dcim/devices/"), "dcim/devices/");
+        assert_eq!(normalize_api_path("/api/dcim/devices/"), "dcim/devices/");
+        assert_eq!(normalize_api_path("dcim/devices/"), "dcim/devices/");
+        assert_eq!(normalize_api_path("/dcim/devices/"), "dcim/devices/");
+    }
+
+    #[test]
+    fn format_nautobot_error_includes_status_path_and_request_id() {
+        let body = r#"{"request_id":"req-123","detail":"bad"}"#.to_string();
+        let err = nautobot::Error::ApiError {
+            status: 400,
+            message: "bad".to_string(),
+            body,
+        };
+        let wrapped = RequestError::new(Method::POST, "dcim/devices/", Box::new(err));
+        let message = wrapped.to_string();
+        assert!(message.contains("POST"));
+        assert!(message.contains("dcim/devices/"));
+        assert!(message.contains("status 400"));
+        assert!(message.contains("request_id req-123"));
+        assert!(message.contains("bad"));
+    }
+
+    #[test]
+    fn build_schema_path_returns_swagger_file() {
+        for (format, expected) in [("json", "swagger.json"), ("yaml", "swagger.yaml")] {
+            let path = build_schema_path(Some(format)).unwrap();
+            assert_eq!(path, expected);
+        }
+    }
 }

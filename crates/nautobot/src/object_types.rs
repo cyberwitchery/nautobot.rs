@@ -257,7 +257,7 @@ fn single_route<'a>(routes: &[(&'a str, bool)]) -> Option<&'a str> {
 
 /// fetch the openapi schema and the content types, and pair them.
 pub(crate) async fn fetch(client: &Client) -> Result<ObjectTypeIndex> {
-    let schema: OpenApi = client.get("swagger.json").await?;
+    let schema: OpenApi = client.core().swagger_json().await?;
     let content_types = client
         .extras()
         .content_types()

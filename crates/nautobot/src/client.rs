@@ -24,9 +24,10 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 use std::sync::Arc;
-use std::sync::{Mutex, OnceLock};
+use std::sync::OnceLock;
 use std::time::Duration;
 use std::time::Instant;
+use tokio::sync::OnceCell;
 use tokio::time::sleep;
 
 /// hard ceiling for any single retry delay
@@ -52,7 +53,7 @@ pub struct Client {
     config: Arc<ClientConfig>,
     http_client: reqwest::Client,
     openapi_config: OnceLock<nautobot_openapi::apis::configuration::Configuration>,
-    object_types: Arc<Mutex<Option<Arc<ObjectTypeIndex>>>>,
+    object_types: Arc<OnceCell<Arc<ObjectTypeIndex>>>,
 }
 
 impl Client {
@@ -110,26 +111,19 @@ impl Client {
         &self.openapi_config
     }
 
-    /// every model nautobot knows, with the route that serves it. fetched on
-    /// the first call and shared by every clone of this client.
+    /// every model nautobot knows, with the route that serves it. fetched once,
+    /// however many first calls race, and shared by every clone of this client;
+    /// a failed fetch is retried by the next call.
     ///
     /// # Errors
     ///
     /// returns an error if the openapi schema or the content types cannot be read.
     pub async fn object_types(&self) -> Result<ObjectTypes> {
-        let cached = self
+        let index = self
             .object_types
-            .lock()
-            .ok()
-            .and_then(|cached| cached.clone());
-        if let Some(index) = cached {
-            return Ok(ObjectTypes::new(self.clone(), index));
-        }
-        let index = Arc::new(object_types::fetch(self).await?);
-        if let Ok(mut cached) = self.object_types.lock() {
-            *cached = Some(index.clone());
-        }
-        Ok(ObjectTypes::new(self.clone(), index))
+            .get_or_try_init(|| async { object_types::fetch(self).await.map(Arc::new) })
+            .await?;
+        Ok(ObjectTypes::new(self.clone(), index.clone()))
     }
 
     /// access the underlying http client
@@ -1214,5 +1208,75 @@ mod tests {
         let api_key = openapi_config.api_key.expect("api key should be set");
         assert_eq!(api_key.prefix.as_deref(), Some("Token"));
         assert_eq!(api_key.key, "test-token");
+    }
+
+    fn mock_object_types(server: &MockServer) -> (httpmock::Mock<'_>, httpmock::Mock<'_>) {
+        let swagger = server.mock(|when, then| {
+            when.method(GET).path("/api/swagger.json");
+            then.status(200)
+                .json_body(json!({"paths": {"/dcim/devices/": {
+                    "get": {"responses": {"200": {"content": {"application/json": {
+                        "schema": {"$ref": "#/components/schemas/PaginatedDeviceList"}
+                    }}}}},
+                    "post": {}
+                }}}));
+        });
+        let content_types = server.mock(|when, then| {
+            when.method(GET).path("/api/extras/content-types/");
+            then.status(200).json_body(json!({
+                "count": 1,
+                "next": null,
+                "previous": null,
+                "results": [{"app_label": "dcim", "model": "device"}]
+            }));
+        });
+        (swagger, content_types)
+    }
+
+    #[cfg_attr(miri, ignore)]
+    #[tokio::test]
+    async fn concurrent_first_object_types_calls_on_clones_fetch_once() {
+        let server = MockServer::start();
+        let (swagger, content_types) = mock_object_types(&server);
+        let config = ClientConfig::new(server.base_url(), "token").with_max_retries(0);
+        let client = Client::new(config).unwrap();
+        let clones = [client.clone(), client.clone(), client.clone()];
+
+        let results = tokio::join!(
+            client.object_types(),
+            clones[0].object_types(),
+            clones[1].object_types(),
+            clones[2].object_types(),
+        );
+
+        for types in [results.0, results.1, results.2, results.3] {
+            let types = types.unwrap();
+            let device = types.get("dcim.device").unwrap();
+            assert_eq!(device.route(), Some("dcim/devices/"));
+        }
+        swagger.assert_calls(1);
+        content_types.assert_calls(1);
+    }
+
+    #[cfg_attr(miri, ignore)]
+    #[tokio::test]
+    async fn object_types_fetches_again_after_a_failed_fetch() {
+        let server = MockServer::start();
+        let mut failing = server.mock(|when, then| {
+            when.method(GET).path("/api/swagger.json");
+            then.status(500).body("internal error");
+        });
+        let config = ClientConfig::new(server.base_url(), "token").with_max_retries(0);
+        let client = Client::new(config).unwrap();
+
+        assert!(client.object_types().await.is_err());
+        failing.assert_calls(1);
+        failing.delete();
+
+        let (swagger, content_types) = mock_object_types(&server);
+        let types = client.object_types().await.unwrap();
+        assert!(types.get("dcim.device").is_some());
+        swagger.assert_calls(1);
+        content_types.assert_calls(1);
     }
 }
