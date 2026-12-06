@@ -499,20 +499,21 @@ mod tests {
         Cli::command().debug_assert();
     }
 
+    const APPS: [(&str, &[ResourceEntry]); 9] = [
+        ("dcim", DCIM_RESOURCES),
+        ("ipam", IPAM_RESOURCES),
+        ("circuits", CIRCUITS_RESOURCES),
+        ("cloud", CLOUD_RESOURCES),
+        ("tenancy", TENANCY_RESOURCES),
+        ("extras", EXTRAS_RESOURCES),
+        ("users", USERS_RESOURCES),
+        ("virtualization", VIRTUALIZATION_RESOURCES),
+        ("wireless", WIRELESS_RESOURCES),
+    ];
+
     #[test]
     fn every_table_resource_parses_as_a_resource_command() {
-        let apps: [(&str, &[ResourceEntry]); 9] = [
-            ("dcim", DCIM_RESOURCES),
-            ("ipam", IPAM_RESOURCES),
-            ("circuits", CIRCUITS_RESOURCES),
-            ("cloud", CLOUD_RESOURCES),
-            ("tenancy", TENANCY_RESOURCES),
-            ("extras", EXTRAS_RESOURCES),
-            ("users", USERS_RESOURCES),
-            ("virtualization", VIRTUALIZATION_RESOURCES),
-            ("wireless", WIRELESS_RESOURCES),
-        ];
-        for (app, table) in apps {
+        for (app, table) in APPS {
             for entry in table {
                 let (parsed_app, list) = resource(&[app, entry.name, "list"]);
                 assert_eq!(parsed_app, app, "{app} {}", entry.name);
@@ -587,5 +588,104 @@ mod tests {
                 .unwrap_or_else(|| panic!("{args:?} parsed"));
             assert_eq!(err.kind(), kind, "{args:?}");
         }
+    }
+
+    fn guide_commands(guide: &str) -> Vec<&str> {
+        let mut in_shell = false;
+        guide
+            .lines()
+            .map(str::trim)
+            .filter(|line| {
+                if let Some(lang) = line.strip_prefix("```") {
+                    in_shell = matches!(lang, "bash" | "sh" | "shell");
+                    return false;
+                }
+                in_shell && line.starts_with("nautobot-cli ")
+            })
+            .collect()
+    }
+
+    fn shell_words(line: &str) -> Vec<String> {
+        let mut words = Vec::new();
+        let mut word = None::<String>;
+        let mut chars = line.chars().peekable();
+        while let Some(c) = chars.next() {
+            match c {
+                ' ' | '\t' => words.extend(word.take()),
+                '\\' => {
+                    let next = chars
+                        .next()
+                        .unwrap_or_else(|| panic!("continued line: {line}"));
+                    word.get_or_insert_default().push(next);
+                }
+                '\'' | '"' => {
+                    let word = word.get_or_insert_default();
+                    loop {
+                        match chars.next() {
+                            Some(next) if next == c => break,
+                            Some('\\')
+                                if c == '"' && matches!(chars.peek(), Some('"' | '\\' | '$')) =>
+                            {
+                                word.extend(chars.next())
+                            }
+                            Some(next) => word.push(next),
+                            None => panic!("unterminated {c}: {line}"),
+                        }
+                    }
+                }
+                _ => word.get_or_insert_default().push(c),
+            }
+        }
+        words.extend(word);
+        words
+    }
+
+    #[test]
+    fn shell_words_honour_quotes_and_escapes() {
+        assert_eq!(
+            shell_words(r#"a  --json '{"x": 1}' --q "b c" d\ e "\"f\"" ''"#),
+            [
+                "a",
+                "--json",
+                r#"{"x": 1}"#,
+                "--q",
+                "b c",
+                "d e",
+                r#""f""#,
+                ""
+            ]
+        );
+    }
+
+    fn unknown_resource(words: &[String]) -> Option<String> {
+        let cli = Cli::try_parse_from(words).ok()?;
+        let (app, args) = cli.command.resource_args()?;
+        let (_, table) = APPS
+            .iter()
+            .find(|(name, _)| *name == app)
+            .expect("every resource app is in APPS");
+        let resource = &args[0];
+        find_resource_path(table, resource)
+            .is_none()
+            .then(|| format!("no {app} resource {resource}"))
+    }
+
+    #[test]
+    fn every_command_in_the_cli_guide_parses() {
+        let commands = guide_commands(include_str!("../../docs/cli.md"));
+        assert!(!commands.is_empty());
+        let failures: Vec<String> = commands
+            .iter()
+            .filter_map(|line| {
+                let words = shell_words(line);
+                let failure = match parse_cli(&words) {
+                    // a `--help` example stops at clap's DisplayHelp error by design
+                    Err(err) if err.kind() != ErrorKind::DisplayHelp => Some(err.to_string()),
+                    _ => unknown_resource(&words),
+                };
+                failure.map(|failure| format!("{line}\n{failure}"))
+            })
+            .collect();
+        assert!(failures.is_empty(), "{}", failures.join("\n"));
     }
 }

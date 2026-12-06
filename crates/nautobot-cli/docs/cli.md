@@ -16,6 +16,8 @@ cargo install --path crates/nautobot-cli
 nautobot-cli --url https://nautobot.example.com --token $TOKEN status
 ```
 
+`--url`, `--token`, `--profile`, `--output`, `--select`, `--columns`, `--max-columns` and `--dry-run` are global (`nautobot-cli [OPTIONS] <COMMAND>`) and must come before the subcommand; every other flag (`--query`, `--json`, `--file` and the rest) belongs to the subcommand and comes after it.
+
 ## configuration
 
 ### config file
@@ -100,20 +102,25 @@ priority: cli flags > environment variables > config file
 
 ## resources
 
-list resource groups:
+resources live under their app: `dcim`, `ipam`, `circuits`, `cloud`, `tenancy`, `extras`, `users`, `virtualization` and `wireless`. list them:
 
 ```bash
 nautobot-cli resources
 nautobot-cli resources dcim
+nautobot-cli resources cloud
 ```
 
 ## common commands
+
+a resource command is `<app> <resource> <action>`, where the action is `list`, `get`, `create`, `update`, `patch` or `delete`.
 
 list:
 
 ```bash
 nautobot-cli dcim devices list
 nautobot-cli ipam prefixes list
+nautobot-cli dcim devices list --query name=leaf-1 --query limit=5
+nautobot-cli cloud cloud-accounts list
 ```
 
 get by id:
@@ -126,7 +133,49 @@ create:
 
 ```bash
 nautobot-cli extras tags create --json '{"name":"test","content_types":["dcim.device"]}'
+nautobot-cli ipam prefixes create --file prefix.json
 ```
+
+update (put) or patch:
+
+```bash
+nautobot-cli dcim devices update <uuid> --file device.json
+nautobot-cli dcim devices patch <uuid> --json '{"serial":"abc123"}'
+```
+
+delete:
+
+```bash
+nautobot-cli dcim devices delete <uuid>
+```
+
+## status, types and schema
+
+```bash
+nautobot-cli status
+nautobot-cli types
+nautobot-cli schema
+nautobot-cli schema --format yaml
+```
+
+`types` lists every model with the api route that serves it. `schema` fetches the openapi schema as json, or as yaml with `--format yaml`.
+
+## graphql
+
+nautobot's graphql api is read-only. pass the query inline or from a file, and variables as a json object:
+
+```bash
+nautobot-cli graphql --query '{ devices { name } }'
+nautobot-cli graphql --query-file ./query.graphql --vars '{"limit":5}'
+```
+
+## metrics
+
+```bash
+nautobot-cli metrics
+```
+
+this requests `/api/metrics/`, which nautobot 3.2.8 does not serve, so it gets a 404. nautobot serves prometheus metrics only at the root `/metrics/`, and only with `NAUTOBOT_METRICS_ENABLED`; `raw` cannot return them either, since it parses every response as json.
 
 ## special endpoints
 
@@ -188,15 +237,16 @@ file proxy downloads return a file rather than json, so they have no command; us
 ## output formats
 
 ```bash
-nautobot-cli status --output json
-nautobot-cli status --output yaml
-nautobot-cli status --output table
+nautobot-cli --output json status
+nautobot-cli --output yaml status
+nautobot-cli --output table status
 ```
 
 select a field with a dot path:
 
 ```bash
-nautobot-cli status --select "ready"
+nautobot-cli --select nautobot-version status
+nautobot-cli --select results.name dcim devices list
 ```
 
 ### table output options
@@ -218,7 +268,7 @@ over a list of plain values (e.g. `--select results.id`), a single `--columns` n
 print the request for write operations without sending them:
 
 ```bash
-nautobot-cli raw --method POST --path ipam/vrfs/ --json '{"name":"blue"}' --dry-run
+nautobot-cli --dry-run raw --method POST --path ipam/vrfs/ --json '{"name":"blue"}'
 ```
 
 ## raw requests

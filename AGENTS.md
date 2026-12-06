@@ -13,15 +13,23 @@ guidance for automated agents working in this repo.
 ## workspace layout
 - root `Cargo.toml`: workspace definition.
 - `crates/nautobot/src/`:
+  - `lib.rs`: module tree and re-exports.
   - `client.rs`: http client + request handling.
   - `config.rs`: base url, token, timeouts, retries, prebuilt http client, client-builder callback, http hooks.
   - `hooks.rs`: `HttpHooks` trait for request/response lifecycle observation.
   - `error.rs`: error types.
   - `pagination.rs`: `Page<T>` + `Paginator<T>`.
   - `query.rs`: query builder.
-  - `dcim/`, `ipam/`: api modules.
+  - `resource.rs`: generic crud `Resource<T>`, `BulkUpdate`, `BulkDelete`.
+  - `object_types.rs`: every model with the rest route that serves it.
+  - `status.rs`, `graphql.rs`, `metrics.rs`: status, graphql and metrics endpoints.
+  - `circuits/`, `cloud/`, `core/`, `dcim/`, `extras/`, `ipam/`, `tenancy/`, `ui/`, `users/`, `virtualization/`, `wireless/`: one api module per app.
 - `crates/nautobot-openapi/src/`: generated api bindings.
-- `crates/nautobot-cli/src/main.rs`: cli entrypoint.
+- `crates/nautobot-cli/src/`:
+  - `main.rs`: entrypoint, the `ApiClient` trait over the client, token resolution.
+  - `config.rs`: config file profiles.
+  - `cli/`: the clap command tree (`commands.rs`), command dispatch (`dispatch.rs`), config and resource handlers (`handlers.rs`), per-app resource tables (`resources.rs`), output formatting (`output.rs`) and input helpers (`util.rs`).
+- `crates/nautobot-cli/docs/cli.md`: cli guide. a test in `commands.rs` parses every `nautobot-cli` line in its bash blocks.
 
 ## local dev commands
 - build: `cargo build`
@@ -59,7 +67,7 @@ once nautobot is running locally:
 
 ## api wrapper patterns
 
-when adding a new endpoint wrapper in `crates/nautobot/src/{dcim,ipam}/`:
+when adding a new endpoint wrapper in `crates/nautobot/src/<app>/`:
 - provide `list`, `paginate`, `get`, `create`, `patch`, `delete`.
 - use `QueryBuilder` for filters; accept `Option<QueryBuilder>` in list/paginate.
 - return `Page<T>` for list and `Result<T>` for single-item endpoints.
