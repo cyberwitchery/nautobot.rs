@@ -45,8 +45,9 @@ see `docs/local-nautobot.md`.
    - `CHANGELOG.md`: add `## [X.Y.Z] - YYYY-MM-DD` under `## [unreleased]`, and its compare link at the bottom
    - `docs/compat.md`: add a row for the version with the `main` row's pin, and keep the `main` row
    - `Cargo.lock`
-   - when `X.Y` changes, the `nautobot = "X.Y"` install snippets in `README.md`,
-     `crates/nautobot/README.md` and `crates/nautobot/docs/client.md`
+   - when `X.Y` changes, the install snippets in `README.md`, `crates/nautobot/README.md` and
+     `crates/nautobot/docs/client.md`, in both forms: `nautobot = "X.Y"` and
+     `nautobot = { version = "X.Y", features = ["tracing"] }` (`rg -F '"<old X.Y>"' -g '*.md' .` lists them)
 2. run `./scripts/release_local.sh` (needs `rg` and `cargo-llvm-cov`; `SKIP_COVERAGE=1` skips coverage).
    it stops if `docs/compat.md` lacks either row, then runs fmt, clippy, tests and coverage,
    builds in release mode and packages the three crates.

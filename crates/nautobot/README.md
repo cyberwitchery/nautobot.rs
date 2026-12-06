@@ -21,7 +21,7 @@ optional tracing instrumentation:
 
 ```toml
 [dependencies]
-nautobot = { version = "0.11", features = ["tracing"] }
+nautobot = { version = "0.12", features = ["tracing"] }
 ```
 
 ## usage
