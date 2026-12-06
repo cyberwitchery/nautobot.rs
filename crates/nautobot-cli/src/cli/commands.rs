@@ -499,20 +499,21 @@ mod tests {
         Cli::command().debug_assert();
     }
 
+    const APPS: [(&str, &[ResourceEntry]); 9] = [
+        ("dcim", DCIM_RESOURCES),
+        ("ipam", IPAM_RESOURCES),
+        ("circuits", CIRCUITS_RESOURCES),
+        ("cloud", CLOUD_RESOURCES),
+        ("tenancy", TENANCY_RESOURCES),
+        ("extras", EXTRAS_RESOURCES),
+        ("users", USERS_RESOURCES),
+        ("virtualization", VIRTUALIZATION_RESOURCES),
+        ("wireless", WIRELESS_RESOURCES),
+    ];
+
     #[test]
     fn every_table_resource_parses_as_a_resource_command() {
-        let apps: [(&str, &[ResourceEntry]); 9] = [
-            ("dcim", DCIM_RESOURCES),
-            ("ipam", IPAM_RESOURCES),
-            ("circuits", CIRCUITS_RESOURCES),
-            ("cloud", CLOUD_RESOURCES),
-            ("tenancy", TENANCY_RESOURCES),
-            ("extras", EXTRAS_RESOURCES),
-            ("users", USERS_RESOURCES),
-            ("virtualization", VIRTUALIZATION_RESOURCES),
-            ("wireless", WIRELESS_RESOURCES),
-        ];
-        for (app, table) in apps {
+        for (app, table) in APPS {
             for entry in table {
                 let (parsed_app, list) = resource(&[app, entry.name, "list"]);
                 assert_eq!(parsed_app, app, "{app} {}", entry.name);
@@ -656,16 +657,33 @@ mod tests {
         );
     }
 
+    fn unknown_resource(words: &[String]) -> Option<String> {
+        let cli = Cli::try_parse_from(words).ok()?;
+        let (app, args) = cli.command.resource_args()?;
+        let (_, table) = APPS
+            .iter()
+            .find(|(name, _)| *name == app)
+            .expect("every resource app is in APPS");
+        let resource = &args[0];
+        find_resource_path(table, resource)
+            .is_none()
+            .then(|| format!("no {app} resource {resource}"))
+    }
+
     #[test]
     fn every_command_in_the_cli_guide_parses() {
         let commands = guide_commands(include_str!("../../docs/cli.md"));
         assert!(!commands.is_empty());
         let failures: Vec<String> = commands
             .iter()
-            .filter_map(|line| match parse_cli(shell_words(line)) {
-                // a `--help` example stops at clap's DisplayHelp error by design
-                Err(err) if err.kind() != ErrorKind::DisplayHelp => Some(format!("{line}\n{err}")),
-                _ => None,
+            .filter_map(|line| {
+                let words = shell_words(line);
+                let failure = match parse_cli(&words) {
+                    // a `--help` example stops at clap's DisplayHelp error by design
+                    Err(err) if err.kind() != ErrorKind::DisplayHelp => Some(err.to_string()),
+                    _ => unknown_resource(&words),
+                };
+                failure.map(|failure| format!("{line}\n{failure}"))
             })
             .collect();
         assert!(failures.is_empty(), "{}", failures.join("\n"));
