@@ -309,7 +309,7 @@ mod tests {
         let available_vlans = api.list_available_vlans_in_group("1", None).await.unwrap();
         assert!(available_vlans.results.is_empty());
 
-        let status = crate::models::BulkWritableCableRequestStatus::new();
+        let status = crate::models::ArchivedJobLogEntryJobResult::new();
         let ip_request = IpAllocationRequest::new(status.clone());
         let allocated_ips = api
             .allocate_ips_in_prefix("1", &[ip_request])

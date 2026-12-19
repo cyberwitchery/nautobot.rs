@@ -2,6 +2,17 @@
 
 ## [unreleased]
 
+### ci
+- bump integration CI from Nautobot 3.2.8 to 3.3.0 (closes #93)
+
+### openapi
+- regenerate bindings from Nautobot 3.3.0, which adds archived job results, job logs and object changes (`/extras/archived-*`), condition presets, and weight and depth units on device and module types
+- **breaking:** the nested `{id, object_type, url}` reference that requests take for related objects is renamed from `BulkWritableCableRequestStatus` (and `BulkWritableIpAddressRangeRequestNamespace`) to `ArchivedJobLogEntryJobResult`, e.g. `IpAllocationRequest::new(ArchivedJobLogEntryJobResult::new())`. the generator names a shared inline type after the first schema that uses it, and 3.3's archived schemas come first
+- **breaking:** for the same reason `JobResultStatus` is now `ArchivedJobResultStatus`, `ObjectChangeAction` is `ArchivedObjectChangeAction`, and `RackOuterUnit` is `DeviceTypeDepthUnit`
+- **breaking:** nautobot renamed `ModuleTypeRequest` and `PatchedModuleTypeRequest` to `WritableModuleTypeRequest` and `PatchedWritableModuleTypeRequest` (which gain `weight` and `weight_unit`), and `OuterUnitEnum` to `RackDimensionUnitChoices`
+- **breaking:** approval workflow stage requests no longer have `state`, and approval workflow requests no longer have `current_state`, since nautobot 3.3 makes both read-only
+- **breaking:** on the device type list, `depth` is now the filter on a device type's physical depth (`Option<Vec<i32>>`); nautobot 3.3's schema has no nesting depth parameter there. elsewhere the nesting `depth` allows at most 5 (was 10)
+
 ## [0.12.0] - 2026-12-05
 
 ### client
