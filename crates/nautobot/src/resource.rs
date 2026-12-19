@@ -490,7 +490,7 @@ mod tests {
         use crate::models::interface_template::Duplex;
         use crate::models::job_result::CancelType;
         use crate::models::{
-            BulkWritableCableRequestStatus, Cable, CableType, Device, InterfaceTemplate, JobResult,
+            ArchivedJobLogEntryJobResult, Cable, CableType, Device, InterfaceTemplate, JobResult,
         };
 
         const ID: &str = "3fa85f64-5717-4562-b3fc-2c963f66afa6";
@@ -560,7 +560,7 @@ mod tests {
             Some(cable_type_choice::Value::Smf)
         );
 
-        let mut status = BulkWritableCableRequestStatus::new();
+        let mut status = ArchivedJobLogEntryJobResult::new();
         status.id = Some(ID.parse().unwrap());
         assert_eq!(
             serde_json::to_value(&status).unwrap(),

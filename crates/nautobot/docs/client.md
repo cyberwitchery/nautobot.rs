@@ -294,7 +294,7 @@ nautobot provides ergonomic helpers for special endpoints beyond basic CRUD:
 ```rust,no_run
 use nautobot::{Client, ClientConfig};
 use nautobot::ipam::{IpAllocationRequest, PrefixLengthRequest};
-use nautobot::models::BulkWritableCableRequestStatus;
+use nautobot::models::ArchivedJobLogEntryJobResult;
 
 # async fn example() -> Result<(), Box<dyn std::error::Error>> {
 let client = Client::new(ClientConfig::new("https://nautobot.example.com", "token"))?;
@@ -304,7 +304,7 @@ let available = client.ipam().list_available_ips_in_prefix("prefix-uuid", None).
 println!("Available IPs: {}", available.count);
 
 // allocate an IP from a prefix
-let status = BulkWritableCableRequestStatus::new();
+let status = ArchivedJobLogEntryJobResult::new();
 let request = IpAllocationRequest::new(status);
 let allocated = client.ipam().allocate_ips_in_prefix("prefix-uuid", &[request]).await?;
 # Ok(())
@@ -386,7 +386,7 @@ println!("{}", rendered.rendered_template.unwrap_or_default());
 
 ### metrics
 
-`client.metrics().metrics()` requests `/api/metrics/`, which nautobot 3.2.8 does not serve, so it fails with a 404. nautobot serves prometheus metrics only at the root `/metrics/`, and only with `NAUTOBOT_METRICS_ENABLED`.
+`client.metrics().metrics()` requests `/api/metrics/`, which nautobot 3.3.0 does not serve, so it fails with a 404. nautobot serves prometheus metrics only at the root `/metrics/`, and only with `NAUTOBOT_METRICS_ENABLED`.
 
 ### extras jobs
 

@@ -43,6 +43,13 @@ src/models/approval_workflow_stage_request.rs
 src/models/approval_workflow_stage_response.rs
 src/models/approval_workflow_state_choices.rs
 src/models/approval_workflow_user.rs
+src/models/archived_job_log_entry.rs
+src/models/archived_job_log_entry_job_result.rs
+src/models/archived_job_result.rs
+src/models/archived_job_result_job_model.rs
+src/models/archived_job_result_status.rs
+src/models/archived_object_change.rs
+src/models/archived_object_change_action.rs
 src/models/authentication_enum.rs
 src/models/authentication_method_enum.rs
 src/models/available_ip.rs
@@ -57,7 +64,6 @@ src/models/bulk_writable_approval_workflow_stage_definition_request.rs
 src/models/bulk_writable_approval_workflow_stage_request.rs
 src/models/bulk_writable_cable_request.rs
 src/models/bulk_writable_cable_request_cable_type.rs
-src/models/bulk_writable_cable_request_status.rs
 src/models/bulk_writable_cable_to_cable_termination_request.rs
 src/models/bulk_writable_cable_type_request.rs
 src/models/bulk_writable_cable_type_request_mapping_inner.rs
@@ -124,7 +130,6 @@ src/models/bulk_writable_interface_vdc_assignment_request.rs
 src/models/bulk_writable_inventory_item_request.rs
 src/models/bulk_writable_inventory_item_request_software_version.rs
 src/models/bulk_writable_ip_address_range_request.rs
-src/models/bulk_writable_ip_address_range_request_namespace.rs
 src/models/bulk_writable_ip_address_range_request_parent.rs
 src/models/bulk_writable_ip_address_request.rs
 src/models/bulk_writable_ip_address_request_parent.rs
@@ -132,6 +137,9 @@ src/models/bulk_writable_ip_address_to_interface_request.rs
 src/models/bulk_writable_job_button_request.rs
 src/models/bulk_writable_job_button_request_job.rs
 src/models/bulk_writable_job_hook_request.rs
+src/models/bulk_writable_job_hook_request_conditions_inner.rs
+src/models/bulk_writable_job_hook_request_conditions_inner_one_of.rs
+src/models/bulk_writable_job_hook_request_conditions_inner_one_of_1.rs
 src/models/bulk_writable_job_hook_request_job.rs
 src/models/bulk_writable_job_queue_assignment_request.rs
 src/models/bulk_writable_job_queue_request.rs
@@ -280,6 +288,9 @@ src/models/cluster_type.rs
 src/models/cluster_type_request.rs
 src/models/computed_field.rs
 src/models/computed_field_output_type.rs
+src/models/condition_preset.rs
+src/models/condition_preset_parameter.rs
+src/models/condition_preset_parameter_choice.rs
 src/models/config_context.rs
 src/models/config_context_owner.rs
 src/models/config_context_request.rs
@@ -331,9 +342,11 @@ src/models/device_napalm.rs
 src/models/device_redundancy_group.rs
 src/models/device_redundancy_group_failover_strategy.rs
 src/models/device_type.rs
+src/models/device_type_depth_unit.rs
 src/models/device_type_subdevice_role.rs
 src/models/device_type_to_software_image_file.rs
 src/models/device_type_to_software_image_file_request.rs
+src/models/device_type_weight_unit.rs
 src/models/duplex_enum.rs
 src/models/dynamic_group.rs
 src/models/dynamic_group_associated_object.rs
@@ -426,7 +439,6 @@ src/models/job_result.rs
 src/models/job_result_cancel_preview.rs
 src/models/job_result_canceled_by.rs
 src/models/job_result_request.rs
-src/models/job_result_status.rs
 src/models/job_run_response.rs
 src/models/job_status_enum.rs
 src/models/job_variable.rs
@@ -462,7 +474,6 @@ src/models/module_family.rs
 src/models/module_family_request.rs
 src/models/module_request.rs
 src/models/module_type.rs
-src/models/module_type_request.rs
 src/models/namespace.rs
 src/models/namespace_request.rs
 src/models/nat__inside_.rs
@@ -609,7 +620,6 @@ src/models/note_input_request.rs
 src/models/note_request.rs
 src/models/null_enum.rs
 src/models/object_change.rs
-src/models/object_change_action.rs
 src/models/object_change_changed_object.rs
 src/models/object_metadata.rs
 src/models/object_metadata_assigned_object.rs
@@ -617,12 +627,14 @@ src/models/object_metadata_request.rs
 src/models/object_permission.rs
 src/models/object_permission_request.rs
 src/models/operator_enum.rs
-src/models/outer_unit_enum.rs
 src/models/output_type_enum.rs
 src/models/paginated_approval_workflow_definition_list.rs
 src/models/paginated_approval_workflow_list.rs
 src/models/paginated_approval_workflow_stage_definition_list.rs
 src/models/paginated_approval_workflow_stage_list.rs
+src/models/paginated_archived_job_log_entry_list.rs
+src/models/paginated_archived_job_result_list.rs
+src/models/paginated_archived_object_change_list.rs
 src/models/paginated_available_ip_list.rs
 src/models/paginated_available_prefix_list.rs
 src/models/paginated_cable_list.rs
@@ -1008,7 +1020,6 @@ src/models/patched_module_bay_request.rs
 src/models/patched_module_bay_template_request.rs
 src/models/patched_module_family_request.rs
 src/models/patched_module_request.rs
-src/models/patched_module_type_request.rs
 src/models/patched_namespace_request.rs
 src/models/patched_note_request.rs
 src/models/patched_object_metadata_request.rs
@@ -1082,6 +1093,7 @@ src/models/patched_writable_front_port_template_request.rs
 src/models/patched_writable_interface_redundancy_group_request.rs
 src/models/patched_writable_interface_request.rs
 src/models/patched_writable_interface_template_request.rs
+src/models/patched_writable_module_type_request.rs
 src/models/patched_writable_power_feed_request.rs
 src/models/patched_writable_power_outlet_request.rs
 src/models/patched_writable_power_outlet_template_request.rs
@@ -1136,9 +1148,9 @@ src/models/provider_network_request.rs
 src/models/provider_request.rs
 src/models/queue_type_enum.rs
 src/models/rack.rs
+src/models/rack_dimension_unit_choices.rs
 src/models/rack_group.rs
 src/models/rack_group_request.rs
-src/models/rack_outer_unit.rs
 src/models/rack_reservation.rs
 src/models/rack_reservation_request.rs
 src/models/rack_type.rs
@@ -1269,6 +1281,7 @@ src/models/vrf_prefix_assignment_request.rs
 src/models/vrf_request.rs
 src/models/webhook.rs
 src/models/webhook_request.rs
+src/models/weight_unit_enum.rs
 src/models/wireless_network.rs
 src/models/wireless_network_mode_choices.rs
 src/models/wireless_network_request.rs
@@ -1287,6 +1300,7 @@ src/models/writable_front_port_template_request.rs
 src/models/writable_interface_redundancy_group_request.rs
 src/models/writable_interface_request.rs
 src/models/writable_interface_template_request.rs
+src/models/writable_module_type_request.rs
 src/models/writable_power_feed_request.rs
 src/models/writable_power_outlet_request.rs
 src/models/writable_power_outlet_template_request.rs
