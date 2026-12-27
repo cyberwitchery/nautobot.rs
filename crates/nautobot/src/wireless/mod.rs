@@ -12,33 +12,17 @@
 //! ```
 
 use crate::Client;
-use crate::resource::Resource;
+use crate::resource::resources;
 
-/// ControllerManagedDeviceGroupRadioProfileAssignment model.
-pub type ControllerManagedDeviceGroupRadioProfileAssignment =
-    crate::models::ControllerManagedDeviceGroupRadioProfileAssignment;
-/// ControllerManagedDeviceGroupWirelessNetworkAssignment model.
-pub type ControllerManagedDeviceGroupWirelessNetworkAssignment =
-    crate::models::ControllerManagedDeviceGroupWirelessNetworkAssignment;
-/// RadioProfile model.
-pub type RadioProfile = crate::models::RadioProfile;
-/// SupportedDataRate model.
-pub type SupportedDataRate = crate::models::SupportedDataRate;
-/// WirelessNetwork model.
-pub type WirelessNetwork = crate::models::WirelessNetwork;
-
-/// resource for wireless/controller-managed-device-group-radio-profile-assignments/.
-pub type ControllerManagedDeviceGroupRadioProfileAssignmentsApi =
-    Resource<crate::models::ControllerManagedDeviceGroupRadioProfileAssignment>;
-/// resource for wireless/controller-managed-device-group-wireless-network-assignments/.
-pub type ControllerManagedDeviceGroupWirelessNetworkAssignmentsApi =
-    Resource<crate::models::ControllerManagedDeviceGroupWirelessNetworkAssignment>;
-/// resource for wireless/radio-profiles/.
-pub type RadioProfilesApi = Resource<crate::models::RadioProfile>;
-/// resource for wireless/supported-data-rates/.
-pub type SupportedDataRatesApi = Resource<crate::models::SupportedDataRate>;
-/// resource for wireless/wireless-networks/.
-pub type WirelessNetworksApi = Resource<crate::models::WirelessNetwork>;
+resources! {
+    WirelessApi {
+        controller_managed_device_group_radio_profile_assignments: ControllerManagedDeviceGroupRadioProfileAssignmentsApi = "wireless/controller-managed-device-group-radio-profile-assignments/", "controller managed device group radio profile assignments", ControllerManagedDeviceGroupRadioProfileAssignment;
+        controller_managed_device_group_wireless_network_assignments: ControllerManagedDeviceGroupWirelessNetworkAssignmentsApi = "wireless/controller-managed-device-group-wireless-network-assignments/", "controller managed device group wireless network assignments", ControllerManagedDeviceGroupWirelessNetworkAssignment;
+        radio_profiles: RadioProfilesApi = "wireless/radio-profiles/", "radio profiles", RadioProfile;
+        supported_data_rates: SupportedDataRatesApi = "wireless/supported-data-rates/", "supported data rates", SupportedDataRate;
+        wireless_networks: WirelessNetworksApi = "wireless/wireless-networks/", "wireless networks", WirelessNetwork;
+    }
+}
 
 /// api for wireless endpoints.
 #[derive(Clone)]
@@ -49,41 +33,6 @@ pub struct WirelessApi {
 impl WirelessApi {
     pub(crate) fn new(client: Client) -> Self {
         Self { client }
-    }
-
-    /// returns the controller managed device group radio profile assignments resource.
-    pub fn controller_managed_device_group_radio_profile_assignments(
-        &self,
-    ) -> ControllerManagedDeviceGroupRadioProfileAssignmentsApi {
-        Resource::new(
-            self.client.clone(),
-            "wireless/controller-managed-device-group-radio-profile-assignments/",
-        )
-    }
-
-    /// returns the controller managed device group wireless network assignments resource.
-    pub fn controller_managed_device_group_wireless_network_assignments(
-        &self,
-    ) -> ControllerManagedDeviceGroupWirelessNetworkAssignmentsApi {
-        Resource::new(
-            self.client.clone(),
-            "wireless/controller-managed-device-group-wireless-network-assignments/",
-        )
-    }
-
-    /// returns the radio profiles resource.
-    pub fn radio_profiles(&self) -> RadioProfilesApi {
-        Resource::new(self.client.clone(), "wireless/radio-profiles/")
-    }
-
-    /// returns the supported data rates resource.
-    pub fn supported_data_rates(&self) -> SupportedDataRatesApi {
-        Resource::new(self.client.clone(), "wireless/supported-data-rates/")
-    }
-
-    /// returns the wireless networks resource.
-    pub fn wireless_networks(&self) -> WirelessNetworksApi {
-        Resource::new(self.client.clone(), "wireless/wireless-networks/")
     }
 }
 

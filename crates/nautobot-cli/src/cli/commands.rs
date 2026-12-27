@@ -479,8 +479,8 @@ mod tests {
     use super::*;
     use crate::cli::resources::{
         CIRCUITS_RESOURCES, CLOUD_RESOURCES, DCIM_RESOURCES, EXTRAS_RESOURCES, IPAM_RESOURCES,
-        ResourceEntry, TENANCY_RESOURCES, USERS_RESOURCES, VIRTUALIZATION_RESOURCES,
-        WIRELESS_RESOURCES, find_resource_path,
+        TENANCY_RESOURCES, USERS_RESOURCES, VIRTUALIZATION_RESOURCES, WIRELESS_RESOURCES,
+        find_resource_path, resource_name,
     };
     use clap::error::ErrorKind;
 
@@ -499,7 +499,7 @@ mod tests {
         Cli::command().debug_assert();
     }
 
-    const APPS: [(&str, &[ResourceEntry]); 9] = [
+    const APPS: [(&str, &[&str]); 9] = [
         ("dcim", DCIM_RESOURCES),
         ("ipam", IPAM_RESOURCES),
         ("circuits", CIRCUITS_RESOURCES),
@@ -514,21 +514,20 @@ mod tests {
     #[test]
     fn every_table_resource_parses_as_a_resource_command() {
         for (app, table) in APPS {
-            for entry in table {
-                let (parsed_app, list) = resource(&[app, entry.name, "list"]);
-                assert_eq!(parsed_app, app, "{app} {}", entry.name);
-                assert_eq!(find_resource_path(table, &list.resource), Some(entry.path));
+            for &path in table {
+                let name = resource_name(path);
+                let (parsed_app, list) = resource(&[app, name, "list"]);
+                assert_eq!(parsed_app, app, "{app} {name}");
+                assert_eq!(find_resource_path(table, &list.resource), Some(path));
                 assert!(
                     matches!(&list.action, ResourceAction::List { query } if query.is_empty()),
-                    "{app} {} list",
-                    entry.name
+                    "{app} {name} list"
                 );
-                let (_, get) = resource(&[app, entry.name, "get", "1"]);
-                assert_eq!(find_resource_path(table, &get.resource), Some(entry.path));
+                let (_, get) = resource(&[app, name, "get", "1"]);
+                assert_eq!(find_resource_path(table, &get.resource), Some(path));
                 assert!(
                     matches!(&get.action, ResourceAction::Get { id } if id == "1"),
-                    "{app} {} get 1",
-                    entry.name
+                    "{app} {name} get 1"
                 );
             }
         }

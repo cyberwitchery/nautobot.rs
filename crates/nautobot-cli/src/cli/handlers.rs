@@ -6,7 +6,7 @@ use crate::config::{ConfigFile, config_path, validate_profile};
 
 use super::commands::{ConfigAction, ResourceAction};
 use super::output::{OutputConfig, print_dry_run, print_output};
-use super::resources::{ResourceEntry, find_resource_path, resource_path_with_id};
+use super::resources::{find_resource_path, resource_path_with_id};
 use super::util::{append_query, load_json, normalize_api_path, request_raw_with_context};
 
 pub(crate) fn handle_config_command(
@@ -88,7 +88,7 @@ pub(crate) async fn handle_resource_group(
     client: &impl ApiClient,
     output: &OutputConfig,
     group: &str,
-    resources: &[ResourceEntry],
+    resources: &[&'static str],
     resource: &str,
     action: ResourceAction,
 ) -> Result<(), Box<dyn std::error::Error>> {

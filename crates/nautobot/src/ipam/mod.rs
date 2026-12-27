@@ -15,75 +15,37 @@ use crate::Client;
 use crate::error::Result;
 use crate::pagination::Page;
 use crate::query::QueryBuilder;
-use crate::resource::Resource;
+use crate::resource::resources;
 
-/// IpAddressToInterface model.
-pub type IpAddressToInterface = crate::models::IpAddressToInterface;
 /// AvailableIp model.
 pub type AvailableIp = crate::models::AvailableIp;
-/// IpAddress model.
-pub type IpAddress = crate::models::IpAddress;
-/// Namespace model.
-pub type Namespace = crate::models::Namespace;
-/// PrefixLocationAssignment model.
-pub type PrefixLocationAssignment = crate::models::PrefixLocationAssignment;
 /// PrefixLengthRequest model.
 pub type PrefixLengthRequest = crate::models::PrefixLengthRequest;
-/// Prefix model.
-pub type Prefix = crate::models::Prefix;
-/// Rir model.
-pub type Rir = crate::models::Rir;
-/// RouteTarget model.
-pub type RouteTarget = crate::models::RouteTarget;
-/// Service model.
-pub type Service = crate::models::Service;
 /// AvailablePrefix model.
 pub type AvailablePrefix = crate::models::AvailablePrefix;
-/// VlanGroup model.
-pub type VlanGroup = crate::models::VlanGroup;
-/// VlanLocationAssignment model.
-pub type VlanLocationAssignment = crate::models::VlanLocationAssignment;
-/// Vlan model.
-pub type Vlan = crate::models::Vlan;
 /// VlanAllocationRequest model.
 pub type VlanAllocationRequest = crate::models::VlanAllocationRequest;
-/// VrfDeviceAssignment model.
-pub type VrfDeviceAssignment = crate::models::VrfDeviceAssignment;
-/// VrfPrefixAssignment model.
-pub type VrfPrefixAssignment = crate::models::VrfPrefixAssignment;
-/// Vrf model.
-pub type Vrf = crate::models::Vrf;
 /// IpAllocationRequest model.
 pub type IpAllocationRequest = crate::models::IpAllocationRequest;
 
-/// resource for ipam/ip-address-to-interface/.
-pub type IpAddressToInterfaceApi = Resource<crate::models::IpAddressToInterface>;
-/// resource for ipam/ip-addresses/.
-pub type IpAddressesApi = Resource<crate::models::IpAddress>;
-/// resource for ipam/namespaces/.
-pub type NamespacesApi = Resource<crate::models::Namespace>;
-/// resource for ipam/prefix-location-assignments/.
-pub type PrefixLocationAssignmentsApi = Resource<crate::models::PrefixLocationAssignment>;
-/// resource for ipam/prefixes/.
-pub type PrefixesApi = Resource<crate::models::Prefix>;
-/// resource for ipam/rirs/.
-pub type RirsApi = Resource<crate::models::Rir>;
-/// resource for ipam/route-targets/.
-pub type RouteTargetsApi = Resource<crate::models::RouteTarget>;
-/// resource for ipam/services/.
-pub type ServicesApi = Resource<crate::models::Service>;
-/// resource for ipam/vlan-groups/.
-pub type VlanGroupsApi = Resource<crate::models::VlanGroup>;
-/// resource for ipam/vlan-location-assignments/.
-pub type VlanLocationAssignmentsApi = Resource<crate::models::VlanLocationAssignment>;
-/// resource for ipam/vlans/.
-pub type VlansApi = Resource<crate::models::Vlan>;
-/// resource for ipam/vrf-device-assignments/.
-pub type VrfDeviceAssignmentsApi = Resource<crate::models::VrfDeviceAssignment>;
-/// resource for ipam/vrf-prefix-assignments/.
-pub type VrfPrefixAssignmentsApi = Resource<crate::models::VrfPrefixAssignment>;
-/// resource for ipam/vrfs/.
-pub type VrfsApi = Resource<crate::models::Vrf>;
+resources! {
+    IpamApi {
+        ip_address_to_interface: IpAddressToInterfaceApi = "ipam/ip-address-to-interface/", "ip address to interface", IpAddressToInterface;
+        ip_addresses: IpAddressesApi = "ipam/ip-addresses/", "ip addresses", IpAddress;
+        namespaces: NamespacesApi = "ipam/namespaces/", "namespaces", Namespace;
+        prefix_location_assignments: PrefixLocationAssignmentsApi = "ipam/prefix-location-assignments/", "prefix location assignments", PrefixLocationAssignment;
+        prefixes: PrefixesApi = "ipam/prefixes/", "prefixes", Prefix;
+        rirs: RirsApi = "ipam/rirs/", "rirs", Rir;
+        route_targets: RouteTargetsApi = "ipam/route-targets/", "route targets", RouteTarget;
+        services: ServicesApi = "ipam/services/", "services", Service;
+        vlan_groups: VlanGroupsApi = "ipam/vlan-groups/", "vlan groups", VlanGroup;
+        vlan_location_assignments: VlanLocationAssignmentsApi = "ipam/vlan-location-assignments/", "vlan location assignments", VlanLocationAssignment;
+        vlans: VlansApi = "ipam/vlans/", "vlans", Vlan;
+        vrf_device_assignments: VrfDeviceAssignmentsApi = "ipam/vrf-device-assignments/", "vrf device assignments", VrfDeviceAssignment;
+        vrf_prefix_assignments: VrfPrefixAssignmentsApi = "ipam/vrf-prefix-assignments/", "vrf prefix assignments", VrfPrefixAssignment;
+        vrfs: VrfsApi = "ipam/vrfs/", "vrfs", Vrf;
+    }
+}
 
 /// api for ipam endpoints.
 #[derive(Clone)]
@@ -94,26 +56,6 @@ pub struct IpamApi {
 impl IpamApi {
     pub(crate) fn new(client: Client) -> Self {
         Self { client }
-    }
-
-    /// returns the ip address to interface resource.
-    pub fn ip_address_to_interface(&self) -> IpAddressToInterfaceApi {
-        Resource::new(self.client.clone(), "ipam/ip-address-to-interface/")
-    }
-
-    /// returns the ip addresses resource.
-    pub fn ip_addresses(&self) -> IpAddressesApi {
-        Resource::new(self.client.clone(), "ipam/ip-addresses/")
-    }
-
-    /// returns the namespaces resource.
-    pub fn namespaces(&self) -> NamespacesApi {
-        Resource::new(self.client.clone(), "ipam/namespaces/")
-    }
-
-    /// returns the prefix location assignments resource.
-    pub fn prefix_location_assignments(&self) -> PrefixLocationAssignmentsApi {
-        Resource::new(self.client.clone(), "ipam/prefix-location-assignments/")
     }
 
     /// list available IPs for a prefix by id.
@@ -165,31 +107,6 @@ impl IpamApi {
             .await
     }
 
-    /// returns the prefixes resource.
-    pub fn prefixes(&self) -> PrefixesApi {
-        Resource::new(self.client.clone(), "ipam/prefixes/")
-    }
-
-    /// returns the rirs resource.
-    pub fn rirs(&self) -> RirsApi {
-        Resource::new(self.client.clone(), "ipam/rirs/")
-    }
-
-    /// returns the route targets resource.
-    pub fn route_targets(&self) -> RouteTargetsApi {
-        Resource::new(self.client.clone(), "ipam/route-targets/")
-    }
-
-    /// returns the services resource.
-    pub fn services(&self) -> ServicesApi {
-        Resource::new(self.client.clone(), "ipam/services/")
-    }
-
-    /// returns the vlan groups resource.
-    pub fn vlan_groups(&self) -> VlanGroupsApi {
-        Resource::new(self.client.clone(), "ipam/vlan-groups/")
-    }
-
     /// list available VLAN IDs for a VLAN group by id.
     pub async fn list_available_vlans_in_group(
         &self,
@@ -214,31 +131,6 @@ impl IpamApi {
                 request,
             )
             .await
-    }
-
-    /// returns the vlan location assignments resource.
-    pub fn vlan_location_assignments(&self) -> VlanLocationAssignmentsApi {
-        Resource::new(self.client.clone(), "ipam/vlan-location-assignments/")
-    }
-
-    /// returns the vlans resource.
-    pub fn vlans(&self) -> VlansApi {
-        Resource::new(self.client.clone(), "ipam/vlans/")
-    }
-
-    /// returns the vrf device assignments resource.
-    pub fn vrf_device_assignments(&self) -> VrfDeviceAssignmentsApi {
-        Resource::new(self.client.clone(), "ipam/vrf-device-assignments/")
-    }
-
-    /// returns the vrf prefix assignments resource.
-    pub fn vrf_prefix_assignments(&self) -> VrfPrefixAssignmentsApi {
-        Resource::new(self.client.clone(), "ipam/vrf-prefix-assignments/")
-    }
-
-    /// returns the vrfs resource.
-    pub fn vrfs(&self) -> VrfsApi {
-        Resource::new(self.client.clone(), "ipam/vrfs/")
     }
 }
 

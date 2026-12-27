@@ -13,26 +13,17 @@
 
 use crate::Client;
 use crate::error::Result;
-use crate::resource::Resource;
+use crate::resource::resources;
 use serde_json::Value;
 
-/// Group model.
-pub type Group = crate::models::Group;
-/// ObjectPermission model.
-pub type ObjectPermission = crate::models::ObjectPermission;
-/// Token model.
-pub type Token = crate::models::Token;
-/// User model.
-pub type User = crate::models::User;
-
-/// resource for users/groups/.
-pub type GroupsApi = Resource<crate::models::Group>;
-/// resource for users/permissions/.
-pub type PermissionsApi = Resource<crate::models::ObjectPermission>;
-/// resource for users/tokens/.
-pub type TokensApi = Resource<crate::models::Token>;
-/// resource for users/users/.
-pub type UsersResource = Resource<crate::models::User>;
+resources! {
+    UsersApi {
+        groups: GroupsApi = "users/groups/", "groups", Group;
+        permissions: PermissionsApi = "users/permissions/", "permissions", ObjectPermission;
+        tokens: TokensApi = "users/tokens/", "tokens", Token;
+        users: UsersResource = "users/users/", "users", User;
+    }
+}
 
 /// api for users endpoints.
 #[derive(Clone)]
@@ -49,32 +40,12 @@ impl UsersApi {
     pub async fn get_config(&self) -> Result<Value> {
         self.client.get("users/config/").await
     }
-
-    /// returns the groups resource.
-    pub fn groups(&self) -> GroupsApi {
-        Resource::new(self.client.clone(), "users/groups/")
-    }
-
-    /// returns the permissions resource.
-    pub fn permissions(&self) -> PermissionsApi {
-        Resource::new(self.client.clone(), "users/permissions/")
-    }
-
-    /// returns the tokens resource.
-    pub fn tokens(&self) -> TokensApi {
-        Resource::new(self.client.clone(), "users/tokens/")
-    }
-
-    /// returns the users resource.
-    pub fn users(&self) -> UsersResource {
-        Resource::new(self.client.clone(), "users/users/")
-    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ClientConfig;
+    use crate::{ClientConfig, Resource};
     use httpmock::{Method::GET, MockServer};
     use serde_json::json;
 

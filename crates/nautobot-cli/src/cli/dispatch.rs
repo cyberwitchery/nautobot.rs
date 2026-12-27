@@ -10,8 +10,8 @@ use super::handlers::handle_resource_group;
 use super::output::{OutputConfig, print_dry_run, print_output};
 use super::resources::{
     CIRCUITS_RESOURCES, CLOUD_RESOURCES, DCIM_RESOURCES, EXTRAS_RESOURCES, IPAM_RESOURCES,
-    ResourceEntry, TENANCY_RESOURCES, USERS_RESOURCES, VIRTUALIZATION_RESOURCES,
-    WIRELESS_RESOURCES, print_resources,
+    TENANCY_RESOURCES, USERS_RESOURCES, VIRTUALIZATION_RESOURCES, WIRELESS_RESOURCES,
+    print_resources,
 };
 use super::util::{
     append_query, build_schema_path, load_graphql_query, load_graphql_vars, load_json,
@@ -50,7 +50,7 @@ async fn resource(
     client: &impl ApiClient,
     output: &OutputConfig,
     app: &str,
-    table: &[ResourceEntry],
+    table: &[&'static str],
     args: &[String],
 ) -> DispatchResult {
     let ResourceCommand { resource, action } = ResourceCommand::try_parse_for(app, args)?;
