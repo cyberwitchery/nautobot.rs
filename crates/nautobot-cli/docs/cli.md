@@ -102,7 +102,7 @@ priority: cli flags > environment variables > config file
 
 ## resources
 
-resources live under their app: `dcim`, `ipam`, `circuits`, `cloud`, `tenancy`, `extras`, `users`, `virtualization` and `wireless`. list them:
+resources live under their app: `dcim`, `ipam`, `circuits`, `cloud`, `tenancy`, `extras`, `users`, `virtualization`, `vpn`, `wireless`, `load-balancers` and `data-validation`. list them:
 
 ```bash
 nautobot-cli resources
@@ -121,6 +121,7 @@ nautobot-cli dcim devices list
 nautobot-cli ipam prefixes list
 nautobot-cli dcim devices list --query name=leaf-1 --query limit=5
 nautobot-cli cloud cloud-accounts list
+nautobot-cli load-balancers virtual-servers list
 ```
 
 get by id:

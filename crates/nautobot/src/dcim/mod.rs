@@ -37,6 +37,8 @@ struct ConnectedDeviceQuery<'a> {
 
 resources! {
     DcimApi {
+        cable_types: CableTypesApi = "dcim/cable-types/", "cable types", CableType;
+        cables_to_cable_terminations: CablesToCableTerminationsApi = "dcim/cables-to-cable-terminations/", "cables to cable terminations", CableToCableTermination;
         cables: CablesApi = "dcim/cables/", "cables", Cable;
         console_connections: ConsoleConnectionsApi = "dcim/console-connections/", "console connections", ConsolePort as _;
         console_port_templates: ConsolePortTemplatesApi = "dcim/console-port-templates/", "console port templates", ConsolePortTemplate;
@@ -47,6 +49,7 @@ resources! {
         controllers: ControllersApi = "dcim/controllers/", "controllers", Controller;
         device_bay_templates: DeviceBayTemplatesApi = "dcim/device-bay-templates/", "device bay templates", DeviceBayTemplate;
         device_bays: DeviceBaysApi = "dcim/device-bays/", "device bays", DeviceBay;
+        device_cluster_assignments: DeviceClusterAssignmentsApi = "dcim/device-cluster-assignments/", "device cluster assignments", DeviceClusterAssignment;
         device_families: DeviceFamiliesApi = "dcim/device-families/", "device families", DeviceFamily;
         device_redundancy_groups: DeviceRedundancyGroupsApi = "dcim/device-redundancy-groups/", "device redundancy groups", DeviceRedundancyGroup;
         device_types_to_software_image_files: DeviceTypesToSoftwareImageFilesApi = "dcim/device-types-to-software-image-files/", "device types to software image files", DeviceTypeToSoftwareImageFile;

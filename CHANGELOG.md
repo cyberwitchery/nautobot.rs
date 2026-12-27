@@ -2,6 +2,12 @@
 
 ## [unreleased]
 
+### client
+- every collection of nautobot 3.3 has a typed accessor. new are `Client::vpn()`, `Client::load_balancers()` and `Client::data_validation()`, approval workflows with their stages and definitions, archived job logs, job results and object changes (`extras`), cable types, cables to cable terminations and device cluster assignments (`dcim`), and ip address ranges (`ipam`). `RESOURCE_PATHS` on each api lists its paths
+
+### cli
+- the same collections are resources: `vpn`, `load-balancers` and `data-validation` are new groups, and `extras approval-workflows`, `dcim cable-types`, `ipam ip-address-ranges` and the others are listed by `resources`
+
 ### ci
 - bump integration CI from Nautobot 3.2.8 to 3.3.0 (closes #93)
 

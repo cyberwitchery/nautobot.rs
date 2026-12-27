@@ -16,6 +16,8 @@ pub mod circuits;
 pub mod cloud;
 /// core endpoints and system resources.
 pub mod core;
+/// data validation rules and compliance results.
+pub mod data_validation;
 /// dcim endpoints.
 pub mod dcim;
 /// extras endpoints (tags, webhooks, scripts, custom fields).
@@ -24,6 +26,8 @@ pub mod extras;
 pub mod graphql;
 /// ipam endpoints.
 pub mod ipam;
+/// load balancer endpoints.
+pub mod load_balancers;
 /// metrics endpoint.
 pub mod metrics;
 /// every model with the rest route that serves it.
@@ -38,6 +42,8 @@ pub mod ui;
 pub mod users;
 /// virtualization endpoints.
 pub mod virtualization;
+/// vpn endpoints.
+pub mod vpn;
 /// wireless endpoints.
 pub mod wireless;
 

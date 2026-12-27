@@ -203,6 +203,10 @@ macro_rules! resources {
             /// paths of the resource accessors, in declaration order, relative to `/api/`.
             pub const RESOURCE_PATHS: &'static [&'static str] = &[$($path),*];
 
+            #[cfg(test)]
+            pub(crate) const RESOURCE_MODELS: &'static [(&'static str, &'static str)] =
+                &[$(($path, stringify!($model))),*];
+
             $(
                 #[doc = concat!("returns the ", $noun, " resource.")]
                 pub fn $accessor(&self) -> $alias {

@@ -82,7 +82,7 @@ pub(crate) enum Commands {
     },
     /// list resources by group (or all resources)
     Resources {
-        /// resource group name (dcim, ipam, circuits, cloud, tenancy, extras, users, virtualization, wireless)
+        /// resource group name (dcim, ipam, circuits, cloud, tenancy, extras, users, virtualization, vpn, wireless, load-balancers, data-validation)
         group: Option<String>,
     },
     /// DCIM resources (devices, racks, interfaces, ...)
@@ -112,9 +112,18 @@ pub(crate) enum Commands {
     /// Virtualization resources (clusters, vms, ...)
     #[command(subcommand, after_help = RESOURCE_HELP)]
     Virtualization(VirtualizationCommand),
+    /// VPN resources (profiles, tunnels, policies, ...)
+    #[command(subcommand, after_help = RESOURCE_HELP)]
+    Vpn(VpnCommand),
     /// Wireless resources (profiles, networks, ...)
     #[command(subcommand, after_help = RESOURCE_HELP)]
     Wireless(WirelessCommand),
+    /// Load balancer resources (virtual servers, pools, ...)
+    #[command(subcommand, after_help = RESOURCE_HELP)]
+    LoadBalancers(LoadBalancersCommand),
+    /// Data validation resources (rules, compliance results)
+    #[command(subcommand, after_help = RESOURCE_HELP)]
+    DataValidation(DataValidationCommand),
     /// UI endpoints (jinja template rendering)
     #[command(subcommand)]
     Ui(UiCommand),
@@ -168,7 +177,14 @@ impl Commands {
             Commands::Virtualization(VirtualizationCommand::Resource(args)) => {
                 Some(("virtualization", args))
             }
+            Commands::Vpn(VpnCommand::Resource(args)) => Some(("vpn", args)),
             Commands::Wireless(WirelessCommand::Resource(args)) => Some(("wireless", args)),
+            Commands::LoadBalancers(LoadBalancersCommand::Resource(args)) => {
+                Some(("load-balancers", args))
+            }
+            Commands::DataValidation(DataValidationCommand::Resource(args)) => {
+                Some(("data-validation", args))
+            }
             _ => None,
         }
     }
@@ -389,7 +405,25 @@ pub(crate) enum VirtualizationCommand {
 }
 
 #[derive(Subcommand)]
+pub(crate) enum VpnCommand {
+    #[command(external_subcommand)]
+    Resource(Vec<String>),
+}
+
+#[derive(Subcommand)]
 pub(crate) enum WirelessCommand {
+    #[command(external_subcommand)]
+    Resource(Vec<String>),
+}
+
+#[derive(Subcommand)]
+pub(crate) enum LoadBalancersCommand {
+    #[command(external_subcommand)]
+    Resource(Vec<String>),
+}
+
+#[derive(Subcommand)]
+pub(crate) enum DataValidationCommand {
     #[command(external_subcommand)]
     Resource(Vec<String>),
 }
@@ -478,8 +512,9 @@ pub(crate) struct GraphqlInput {
 mod tests {
     use super::*;
     use crate::cli::resources::{
-        CIRCUITS_RESOURCES, CLOUD_RESOURCES, DCIM_RESOURCES, EXTRAS_RESOURCES, IPAM_RESOURCES,
-        TENANCY_RESOURCES, USERS_RESOURCES, VIRTUALIZATION_RESOURCES, WIRELESS_RESOURCES,
+        CIRCUITS_RESOURCES, CLOUD_RESOURCES, DATA_VALIDATION_RESOURCES, DCIM_RESOURCES,
+        EXTRAS_RESOURCES, IPAM_RESOURCES, LOAD_BALANCERS_RESOURCES, TENANCY_RESOURCES,
+        USERS_RESOURCES, VIRTUALIZATION_RESOURCES, VPN_RESOURCES, WIRELESS_RESOURCES,
         find_resource_path, resource_name,
     };
     use clap::error::ErrorKind;
@@ -499,7 +534,7 @@ mod tests {
         Cli::command().debug_assert();
     }
 
-    const APPS: [(&str, &[&str]); 9] = [
+    const APPS: [(&str, &[&str]); 12] = [
         ("dcim", DCIM_RESOURCES),
         ("ipam", IPAM_RESOURCES),
         ("circuits", CIRCUITS_RESOURCES),
@@ -508,7 +543,10 @@ mod tests {
         ("extras", EXTRAS_RESOURCES),
         ("users", USERS_RESOURCES),
         ("virtualization", VIRTUALIZATION_RESOURCES),
+        ("vpn", VPN_RESOURCES),
         ("wireless", WIRELESS_RESOURCES),
+        ("load-balancers", LOAD_BALANCERS_RESOURCES),
+        ("data-validation", DATA_VALIDATION_RESOURCES),
     ];
 
     #[test]

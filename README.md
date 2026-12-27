@@ -5,7 +5,7 @@ rust client for the nautobot rest api.
 ## structure
 
 - `crates/nautobot-openapi`: low-level generated bindings from the nautobot openapi spec.
-- `crates/nautobot`: ergonomic rust client with typed helpers for all major endpoints.
+- `crates/nautobot`: ergonomic rust client with typed helpers for every rest collection.
 - `crates/nautobot-cli`: cli tool for interacting with nautobot.
 
 ## install
@@ -87,7 +87,7 @@ cargo run -p nautobot-cli -- extras tags create --json '{"name":"test","content_
 ## features
 
 - **every rest endpoint** of the pinned nautobot version via the generated `nautobot-openapi` bindings
-- **ergonomic typed helpers** for dcim, ipam, extras, circuits, cloud, and more
+- **ergonomic typed helpers** for every collection: dcim, ipam, extras, circuits, cloud, vpn, load balancers, and more
 - **special endpoints**: trace, available-ips, job execution, git sync, etc.
 - **pagination**: `Paginator` fetches one page per `next_page()` call, or every page with `collect_all()`
 - **configurable retry logic** and timeout handling

@@ -30,6 +30,7 @@ pub type IpAllocationRequest = crate::models::IpAllocationRequest;
 
 resources! {
     IpamApi {
+        ip_address_ranges: IpAddressRangesApi = "ipam/ip-address-ranges/", "ip address ranges", IpAddressRange;
         ip_address_to_interface: IpAddressToInterfaceApi = "ipam/ip-address-to-interface/", "ip address to interface", IpAddressToInterface;
         ip_addresses: IpAddressesApi = "ipam/ip-addresses/", "ip addresses", IpAddress;
         namespaces: NamespacesApi = "ipam/namespaces/", "namespaces", Namespace;

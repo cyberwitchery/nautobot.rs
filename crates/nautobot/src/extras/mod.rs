@@ -36,6 +36,13 @@ pub type SecretsCheckResponse = crate::models::ExtrasSecretsCheckRetrieve200Resp
 
 resources! {
     ExtrasApi {
+        approval_workflow_definitions: ApprovalWorkflowDefinitionsApi = "extras/approval-workflow-definitions/", "approval workflow definitions", ApprovalWorkflowDefinition;
+        approval_workflow_stage_definitions: ApprovalWorkflowStageDefinitionsApi = "extras/approval-workflow-stage-definitions/", "approval workflow stage definitions", ApprovalWorkflowStageDefinition;
+        approval_workflow_stages: ApprovalWorkflowStagesApi = "extras/approval-workflow-stages/", "approval workflow stages", ApprovalWorkflowStage;
+        approval_workflows: ApprovalWorkflowsApi = "extras/approval-workflows/", "approval workflows", ApprovalWorkflow;
+        archived_job_logs: ArchivedJobLogsApi = "extras/archived-job-logs/", "archived job logs", ArchivedJobLogEntry;
+        archived_job_results: ArchivedJobResultsApi = "extras/archived-job-results/", "archived job results", ArchivedJobResult;
+        archived_object_changes: ArchivedObjectChangesApi = "extras/archived-object-changes/", "archived object changes", ArchivedObjectChange;
         computed_fields: ComputedFieldsApi = "extras/computed-fields/", "computed fields", ComputedField;
         config_context_schemas: ConfigContextSchemasApi = "extras/config-context-schemas/", "config context schemas", ConfigContextSchema;
         config_contexts: ConfigContextsApi = "extras/config-contexts/", "config contexts", ConfigContext;

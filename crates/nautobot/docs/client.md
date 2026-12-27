@@ -183,6 +183,9 @@ note: for local dev instances with self-signed certs, call `with_ssl_verificatio
 
 ## dynamic resources
 
+every collection of the pinned nautobot version has a typed accessor on its app, e.g. `client.vpn().vpn_tunnels()`.
+`resource` takes the path of any other one, such as an installed app's, and returns json.
+
 ```rust,no_run
 use nautobot::{Client, ClientConfig};
 

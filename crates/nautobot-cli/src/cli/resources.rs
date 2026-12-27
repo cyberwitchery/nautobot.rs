@@ -7,7 +7,12 @@ pub(crate) const EXTRAS_RESOURCES: &[&str] = nautobot::extras::ExtrasApi::RESOUR
 pub(crate) const USERS_RESOURCES: &[&str] = nautobot::users::UsersApi::RESOURCE_PATHS;
 pub(crate) const VIRTUALIZATION_RESOURCES: &[&str] =
     nautobot::virtualization::VirtualizationApi::RESOURCE_PATHS;
+pub(crate) const VPN_RESOURCES: &[&str] = nautobot::vpn::VpnApi::RESOURCE_PATHS;
 pub(crate) const WIRELESS_RESOURCES: &[&str] = nautobot::wireless::WirelessApi::RESOURCE_PATHS;
+pub(crate) const LOAD_BALANCERS_RESOURCES: &[&str] =
+    nautobot::load_balancers::LoadBalancersApi::RESOURCE_PATHS;
+pub(crate) const DATA_VALIDATION_RESOURCES: &[&str] =
+    nautobot::data_validation::DataValidationApi::RESOURCE_PATHS;
 
 pub(crate) fn print_resources(group: Option<&str>) {
     match group {
@@ -28,8 +33,14 @@ pub(crate) fn print_resources(group: Option<&str>) {
             list_resource_group(USERS_RESOURCES);
             println!("virtualization");
             list_resource_group(VIRTUALIZATION_RESOURCES);
+            println!("vpn");
+            list_resource_group(VPN_RESOURCES);
             println!("wireless");
             list_resource_group(WIRELESS_RESOURCES);
+            println!("load-balancers");
+            list_resource_group(LOAD_BALANCERS_RESOURCES);
+            println!("data-validation");
+            list_resource_group(DATA_VALIDATION_RESOURCES);
         }
         Some("dcim") => list_resource_group(DCIM_RESOURCES),
         Some("ipam") => list_resource_group(IPAM_RESOURCES),
@@ -39,7 +50,10 @@ pub(crate) fn print_resources(group: Option<&str>) {
         Some("extras") => list_resource_group(EXTRAS_RESOURCES),
         Some("users") => list_resource_group(USERS_RESOURCES),
         Some("virtualization") => list_resource_group(VIRTUALIZATION_RESOURCES),
+        Some("vpn") => list_resource_group(VPN_RESOURCES),
         Some("wireless") => list_resource_group(WIRELESS_RESOURCES),
+        Some("load-balancers") => list_resource_group(LOAD_BALANCERS_RESOURCES),
+        Some("data-validation") => list_resource_group(DATA_VALIDATION_RESOURCES),
         Some(other) => {
             println!("unknown group '{}'", other);
         }

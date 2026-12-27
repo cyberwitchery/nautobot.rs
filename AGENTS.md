@@ -23,7 +23,7 @@ guidance for automated agents working in this repo.
   - `resource.rs`: generic crud `Resource<T>`, `BulkUpdate`, `BulkDelete`.
   - `object_types.rs`: every model with the rest route that serves it.
   - `status.rs`, `graphql.rs`, `metrics.rs`: status, graphql and metrics endpoints.
-  - `circuits/`, `cloud/`, `core/`, `dcim/`, `extras/`, `ipam/`, `tenancy/`, `ui/`, `users/`, `virtualization/`, `wireless/`: one api module per app.
+  - `circuits/`, `cloud/`, `core/`, `data_validation/`, `dcim/`, `extras/`, `ipam/`, `load_balancers/`, `tenancy/`, `ui/`, `users/`, `virtualization/`, `vpn/`, `wireless/`: one api module per app.
 - `crates/nautobot-openapi/src/`: generated api bindings.
 - `crates/nautobot-cli/src/`:
   - `main.rs`: entrypoint, the `ApiClient` trait over the client, token resolution.
@@ -67,14 +67,19 @@ once nautobot is running locally:
 
 ## api wrapper patterns
 
-when adding a new endpoint wrapper in `crates/nautobot/src/<app>/`:
-- provide `list`, `paginate`, `get`, `create`, `patch`, `delete`.
+a crud resource is one line in the `resources!` block of its app's `crates/nautobot/src/<app>/mod.rs`:
+`accessor: AccessorApi = "app/path/", "plural noun", Model;`.
+- it generates the `Model` alias, the `Resource` alias, the accessor and the path the cli lists.
+- `Model as _` leaves the `Model` alias out, for a model another line of the block exports.
+- the test `every_list_in_the_schema_has_a_resource_of_its_model` in `object_types.rs` names every list of `scripts/openapi-schema.json` without a line, and every line whose path or model the schema doesn't have.
+- a new app needs a module, an accessor on `Client`, an entry in that test and a cli group in `commands.rs`, `dispatch.rs` and `resources.rs`.
+
+special endpoints (traces, available ips, job runs, ...) are methods on the app's api struct:
+- the cli command is a variant of the app's enum in `crates/nautobot-cli/src/cli/commands.rs` named like the method (`DcimCommand::TraceInterface` is `nautobot-cli dcim trace-interface`); dispatch it in `cli/dispatch.rs` and add a row to that module's request table test.
 - use `QueryBuilder` for filters; accept `Option<QueryBuilder>` in list/paginate.
 - return `Page<T>` for list and `Result<T>` for single-item endpoints.
 - keep signatures consistent.
-- update `mod.rs` to export the api type and request/response structs.
 - note: `Resource::paginate` returns `Result<Paginator<T>>`.
-- a special endpoint (any method beyond crud) gets a cli command: a variant of the app's enum in `crates/nautobot-cli/src/cli/commands.rs` named like the method (`DcimCommand::TraceInterface` is `nautobot-cli dcim trace-interface`); dispatch it in `cli/dispatch.rs` and add a row to that module's request table test.
 
 ## documentation expectations
 - add rustdoc for public apis and examples.
