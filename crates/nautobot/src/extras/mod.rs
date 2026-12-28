@@ -15,197 +15,81 @@ use crate::Client;
 use crate::error::{Error, Result};
 use crate::pagination::Page;
 use crate::query::QueryBuilder;
-use crate::resource::Resource;
+use crate::resource::resources;
 
-/// ComputedField model.
-pub type ComputedField = crate::models::ComputedField;
-/// ConfigContextSchema model.
-pub type ConfigContextSchema = crate::models::ConfigContextSchema;
-/// ConfigContext model.
-pub type ConfigContext = crate::models::ConfigContext;
-/// ContactAssociation model.
-pub type ContactAssociation = crate::models::ContactAssociation;
-/// Contact model.
-pub type Contact = crate::models::Contact;
-/// ContentType model.
-pub type ContentType = crate::models::ContentType;
-/// CustomFieldChoice model.
-pub type CustomFieldChoice = crate::models::CustomFieldChoice;
-/// CustomField model.
-pub type CustomField = crate::models::CustomField;
-/// CustomLink model.
-pub type CustomLink = crate::models::CustomLink;
-/// DynamicGroupMembership model.
-pub type DynamicGroupMembership = crate::models::DynamicGroupMembership;
-/// DynamicGroup model.
-pub type DynamicGroup = crate::models::DynamicGroup;
-/// ExportTemplate model.
-pub type ExportTemplate = crate::models::ExportTemplate;
-/// ExternalIntegration model.
-pub type ExternalIntegration = crate::models::ExternalIntegration;
-/// FileProxy model.
-pub type FileProxy = crate::models::FileProxy;
-/// GitRepository model.
-pub type GitRepository = crate::models::GitRepository;
+/// ConditionPreset model.
+pub type ConditionPreset = crate::models::ConditionPreset;
 /// GitRepositorySyncResponse model.
 pub type GitRepositorySyncResponse = crate::models::GitRepositorySyncResponse;
-/// GraphQlQuery model.
-pub type GraphQlQuery = crate::models::GraphQlQuery;
 /// GraphQlQueryInputRequest model.
 pub type GraphQlQueryInputRequest = crate::models::GraphQlQueryInputRequest;
 /// GraphQlQueryOutput model.
 pub type GraphQlQueryOutput = crate::models::GraphQlQueryOutput;
-/// ImageAttachment model.
-pub type ImageAttachment = crate::models::ImageAttachment;
-/// JobButton model.
-pub type JobButton = crate::models::JobButton;
-/// JobHook model.
-pub type JobHook = crate::models::JobHook;
-/// JobLogEntry model.
-pub type JobLogEntry = crate::models::JobLogEntry;
 /// JobInputRequest model.
 pub type JobInputRequest = crate::models::JobInputRequest;
 /// JobRunResponse model.
 pub type JobRunResponse = crate::models::JobRunResponse;
 /// JobVariable model.
 pub type JobVariable = crate::models::JobVariable;
-/// JobQueueAssignment model.
-pub type JobQueueAssignment = crate::models::JobQueueAssignment;
-/// JobQueue model.
-pub type JobQueue = crate::models::JobQueue;
-/// JobResult model.
-pub type JobResult = crate::models::JobResult;
-/// Job model.
-pub type Job = crate::models::Job;
-/// MetadataChoice model.
-pub type MetadataChoice = crate::models::MetadataChoice;
-/// MetadataType model.
-pub type MetadataType = crate::models::MetadataType;
-/// Note model.
-pub type Note = crate::models::Note;
 /// NoteInputRequest model.
 pub type NoteInputRequest = crate::models::NoteInputRequest;
-/// ObjectChange model.
-pub type ObjectChange = crate::models::ObjectChange;
-/// ObjectMetadata model.
-pub type ObjectMetadata = crate::models::ObjectMetadata;
-/// RelationshipAssociation model.
-pub type RelationshipAssociation = crate::models::RelationshipAssociation;
-/// Relationship model.
-pub type Relationship = crate::models::Relationship;
-/// Role model.
-pub type Role = crate::models::Role;
-/// SavedView model.
-pub type SavedView = crate::models::SavedView;
-/// ScheduledJob model.
-pub type ScheduledJob = crate::models::ScheduledJob;
-/// SecretsGroupAssociation model.
-pub type SecretsGroupAssociation = crate::models::SecretsGroupAssociation;
-/// SecretsGroup model.
-pub type SecretsGroup = crate::models::SecretsGroup;
-/// Secret model.
-pub type Secret = crate::models::Secret;
 /// Secrets check response model.
 pub type SecretsCheckResponse = crate::models::ExtrasSecretsCheckRetrieve200Response;
-/// StaticGroupAssociation model.
-pub type StaticGroupAssociation = crate::models::StaticGroupAssociation;
-/// Status model.
-pub type Status = crate::models::Status;
-/// Tag model.
-pub type Tag = crate::models::Tag;
-/// Team model.
-pub type Team = crate::models::Team;
-/// UserSavedViewAssociation model.
-pub type UserSavedViewAssociation = crate::models::UserSavedViewAssociation;
-/// Webhook model.
-pub type Webhook = crate::models::Webhook;
 
-/// resource for extras/computed-fields/.
-pub type ComputedFieldsApi = Resource<crate::models::ComputedField>;
-/// resource for extras/config-context-schemas/.
-pub type ConfigContextSchemasApi = Resource<crate::models::ConfigContextSchema>;
-/// resource for extras/config-contexts/.
-pub type ConfigContextsApi = Resource<crate::models::ConfigContext>;
-/// resource for extras/contact-associations/.
-pub type ContactAssociationsApi = Resource<crate::models::ContactAssociation>;
-/// resource for extras/contacts/.
-pub type ContactsApi = Resource<crate::models::Contact>;
-/// resource for extras/content-types/.
-pub type ContentTypesApi = Resource<crate::models::ContentType>;
-/// resource for extras/custom-field-choices/.
-pub type CustomFieldChoicesApi = Resource<crate::models::CustomFieldChoice>;
-/// resource for extras/custom-fields/.
-pub type CustomFieldsApi = Resource<crate::models::CustomField>;
-/// resource for extras/custom-links/.
-pub type CustomLinksApi = Resource<crate::models::CustomLink>;
-/// resource for extras/dynamic-group-memberships/.
-pub type DynamicGroupMembershipsApi = Resource<crate::models::DynamicGroupMembership>;
-/// resource for extras/dynamic-groups/.
-pub type DynamicGroupsApi = Resource<crate::models::DynamicGroup>;
-/// resource for extras/export-templates/.
-pub type ExportTemplatesApi = Resource<crate::models::ExportTemplate>;
-/// resource for extras/external-integrations/.
-pub type ExternalIntegrationsApi = Resource<crate::models::ExternalIntegration>;
-/// resource for extras/file-proxies/.
-pub type FileProxiesApi = Resource<crate::models::FileProxy>;
-/// resource for extras/git-repositories/.
-pub type GitRepositoriesApi = Resource<crate::models::GitRepository>;
-/// resource for extras/graphql-queries/.
-pub type GraphqlQueriesApi = Resource<crate::models::GraphQlQuery>;
-/// resource for extras/image-attachments/.
-pub type ImageAttachmentsApi = Resource<crate::models::ImageAttachment>;
-/// resource for extras/job-buttons/.
-pub type JobButtonsApi = Resource<crate::models::JobButton>;
-/// resource for extras/job-hooks/.
-pub type JobHooksApi = Resource<crate::models::JobHook>;
-/// resource for extras/job-logs/.
-pub type JobLogsApi = Resource<crate::models::JobLogEntry>;
-/// resource for extras/job-queue-assignments/.
-pub type JobQueueAssignmentsApi = Resource<crate::models::JobQueueAssignment>;
-/// resource for extras/job-queues/.
-pub type JobQueuesApi = Resource<crate::models::JobQueue>;
-/// resource for extras/job-results/.
-pub type JobResultsApi = Resource<crate::models::JobResult>;
-/// resource for extras/jobs/.
-pub type JobsApi = Resource<crate::models::Job>;
-/// resource for extras/metadata-choices/.
-pub type MetadataChoicesApi = Resource<crate::models::MetadataChoice>;
-/// resource for extras/metadata-types/.
-pub type MetadataTypesApi = Resource<crate::models::MetadataType>;
-/// resource for extras/notes/.
-pub type NotesApi = Resource<crate::models::Note>;
-/// resource for extras/object-changes/.
-pub type ObjectChangesApi = Resource<crate::models::ObjectChange>;
-/// resource for extras/object-metadata/.
-pub type ObjectMetadataApi = Resource<crate::models::ObjectMetadata>;
-/// resource for extras/relationship-associations/.
-pub type RelationshipAssociationsApi = Resource<crate::models::RelationshipAssociation>;
-/// resource for extras/relationships/.
-pub type RelationshipsApi = Resource<crate::models::Relationship>;
-/// resource for extras/roles/.
-pub type RolesApi = Resource<crate::models::Role>;
-/// resource for extras/saved-views/.
-pub type SavedViewsApi = Resource<crate::models::SavedView>;
-/// resource for extras/scheduled-jobs/.
-pub type ScheduledJobsApi = Resource<crate::models::ScheduledJob>;
-/// resource for extras/secrets-groups-associations/.
-pub type SecretsGroupsAssociationsApi = Resource<crate::models::SecretsGroupAssociation>;
-/// resource for extras/secrets-groups/.
-pub type SecretsGroupsApi = Resource<crate::models::SecretsGroup>;
-/// resource for extras/secrets/.
-pub type SecretsApi = Resource<crate::models::Secret>;
-/// resource for extras/static-group-associations/.
-pub type StaticGroupAssociationsApi = Resource<crate::models::StaticGroupAssociation>;
-/// resource for extras/statuses/.
-pub type StatusesApi = Resource<crate::models::Status>;
-/// resource for extras/tags/.
-pub type TagsApi = Resource<crate::models::Tag>;
-/// resource for extras/teams/.
-pub type TeamsApi = Resource<crate::models::Team>;
-/// resource for extras/user-saved-view-associations/.
-pub type UserSavedViewAssociationsApi = Resource<crate::models::UserSavedViewAssociation>;
-/// resource for extras/webhooks/.
-pub type WebhooksApi = Resource<crate::models::Webhook>;
+resources! {
+    ExtrasApi {
+        approval_workflow_definitions: ApprovalWorkflowDefinitionsApi = "extras/approval-workflow-definitions/", "approval workflow definitions", ApprovalWorkflowDefinition;
+        approval_workflow_stage_definitions: ApprovalWorkflowStageDefinitionsApi = "extras/approval-workflow-stage-definitions/", "approval workflow stage definitions", ApprovalWorkflowStageDefinition;
+        approval_workflow_stages: ApprovalWorkflowStagesApi = "extras/approval-workflow-stages/", "approval workflow stages", ApprovalWorkflowStage;
+        approval_workflows: ApprovalWorkflowsApi = "extras/approval-workflows/", "approval workflows", ApprovalWorkflow;
+        archived_job_logs: ArchivedJobLogsApi = "extras/archived-job-logs/", "archived job logs", ArchivedJobLogEntry;
+        archived_job_results: ArchivedJobResultsApi = "extras/archived-job-results/", "archived job results", ArchivedJobResult;
+        archived_object_changes: ArchivedObjectChangesApi = "extras/archived-object-changes/", "archived object changes", ArchivedObjectChange;
+        computed_fields: ComputedFieldsApi = "extras/computed-fields/", "computed fields", ComputedField;
+        config_context_schemas: ConfigContextSchemasApi = "extras/config-context-schemas/", "config context schemas", ConfigContextSchema;
+        config_contexts: ConfigContextsApi = "extras/config-contexts/", "config contexts", ConfigContext;
+        contact_associations: ContactAssociationsApi = "extras/contact-associations/", "contact associations", ContactAssociation;
+        contacts: ContactsApi = "extras/contacts/", "contacts", Contact;
+        content_types: ContentTypesApi = "extras/content-types/", "content types", ContentType;
+        custom_field_choices: CustomFieldChoicesApi = "extras/custom-field-choices/", "custom field choices", CustomFieldChoice;
+        custom_fields: CustomFieldsApi = "extras/custom-fields/", "custom fields", CustomField;
+        custom_links: CustomLinksApi = "extras/custom-links/", "custom links", CustomLink;
+        dynamic_group_memberships: DynamicGroupMembershipsApi = "extras/dynamic-group-memberships/", "dynamic group memberships", DynamicGroupMembership;
+        dynamic_groups: DynamicGroupsApi = "extras/dynamic-groups/", "dynamic groups", DynamicGroup;
+        export_templates: ExportTemplatesApi = "extras/export-templates/", "export templates", ExportTemplate;
+        external_integrations: ExternalIntegrationsApi = "extras/external-integrations/", "external integrations", ExternalIntegration;
+        file_proxies: FileProxiesApi = "extras/file-proxies/", "file proxies", FileProxy;
+        git_repositories: GitRepositoriesApi = "extras/git-repositories/", "git repositories", GitRepository;
+        graphql_queries: GraphqlQueriesApi = "extras/graphql-queries/", "graphql queries", GraphQlQuery;
+        image_attachments: ImageAttachmentsApi = "extras/image-attachments/", "image attachments", ImageAttachment;
+        job_buttons: JobButtonsApi = "extras/job-buttons/", "job buttons", JobButton;
+        job_hooks: JobHooksApi = "extras/job-hooks/", "job hooks", JobHook;
+        job_logs: JobLogsApi = "extras/job-logs/", "job logs", JobLogEntry;
+        job_queue_assignments: JobQueueAssignmentsApi = "extras/job-queue-assignments/", "job queue assignments", JobQueueAssignment;
+        job_queues: JobQueuesApi = "extras/job-queues/", "job queues", JobQueue;
+        job_results: JobResultsApi = "extras/job-results/", "job results", JobResult;
+        jobs: JobsApi = "extras/jobs/", "jobs", Job;
+        metadata_choices: MetadataChoicesApi = "extras/metadata-choices/", "metadata choices", MetadataChoice;
+        metadata_types: MetadataTypesApi = "extras/metadata-types/", "metadata types", MetadataType;
+        notes: NotesApi = "extras/notes/", "notes", Note;
+        object_changes: ObjectChangesApi = "extras/object-changes/", "object changes", ObjectChange;
+        object_metadata: ObjectMetadataApi = "extras/object-metadata/", "object metadata", ObjectMetadata;
+        relationship_associations: RelationshipAssociationsApi = "extras/relationship-associations/", "relationship associations", RelationshipAssociation;
+        relationships: RelationshipsApi = "extras/relationships/", "relationships", Relationship;
+        roles: RolesApi = "extras/roles/", "roles", Role;
+        saved_views: SavedViewsApi = "extras/saved-views/", "saved views", SavedView;
+        scheduled_jobs: ScheduledJobsApi = "extras/scheduled-jobs/", "scheduled jobs", ScheduledJob;
+        secrets_groups_associations: SecretsGroupsAssociationsApi = "extras/secrets-groups-associations/", "secrets groups associations", SecretsGroupAssociation;
+        secrets_groups: SecretsGroupsApi = "extras/secrets-groups/", "secrets groups", SecretsGroup;
+        secrets: SecretsApi = "extras/secrets/", "secrets", Secret;
+        static_group_associations: StaticGroupAssociationsApi = "extras/static-group-associations/", "static group associations", StaticGroupAssociation;
+        statuses: StatusesApi = "extras/statuses/", "statuses", Status;
+        tags: TagsApi = "extras/tags/", "tags", Tag;
+        teams: TeamsApi = "extras/teams/", "teams", Team;
+        user_saved_view_associations: UserSavedViewAssociationsApi = "extras/user-saved-view-associations/", "user saved view associations", UserSavedViewAssociation;
+        webhooks: WebhooksApi = "extras/webhooks/", "webhooks", Webhook;
+    }
+}
 
 /// api for extras endpoints.
 #[derive(Clone)]
@@ -216,221 +100,6 @@ pub struct ExtrasApi {
 impl ExtrasApi {
     pub(crate) fn new(client: Client) -> Self {
         Self { client }
-    }
-
-    /// returns the computed fields resource.
-    pub fn computed_fields(&self) -> ComputedFieldsApi {
-        Resource::new(self.client.clone(), "extras/computed-fields/")
-    }
-
-    /// returns the config context schemas resource.
-    pub fn config_context_schemas(&self) -> ConfigContextSchemasApi {
-        Resource::new(self.client.clone(), "extras/config-context-schemas/")
-    }
-
-    /// returns the config contexts resource.
-    pub fn config_contexts(&self) -> ConfigContextsApi {
-        Resource::new(self.client.clone(), "extras/config-contexts/")
-    }
-
-    /// returns the contact associations resource.
-    pub fn contact_associations(&self) -> ContactAssociationsApi {
-        Resource::new(self.client.clone(), "extras/contact-associations/")
-    }
-
-    /// returns the contacts resource.
-    pub fn contacts(&self) -> ContactsApi {
-        Resource::new(self.client.clone(), "extras/contacts/")
-    }
-
-    /// returns the content types resource.
-    pub fn content_types(&self) -> ContentTypesApi {
-        Resource::new(self.client.clone(), "extras/content-types/")
-    }
-
-    /// returns the custom field choices resource.
-    pub fn custom_field_choices(&self) -> CustomFieldChoicesApi {
-        Resource::new(self.client.clone(), "extras/custom-field-choices/")
-    }
-
-    /// returns the custom fields resource.
-    pub fn custom_fields(&self) -> CustomFieldsApi {
-        Resource::new(self.client.clone(), "extras/custom-fields/")
-    }
-
-    /// returns the custom links resource.
-    pub fn custom_links(&self) -> CustomLinksApi {
-        Resource::new(self.client.clone(), "extras/custom-links/")
-    }
-
-    /// returns the dynamic group memberships resource.
-    pub fn dynamic_group_memberships(&self) -> DynamicGroupMembershipsApi {
-        Resource::new(self.client.clone(), "extras/dynamic-group-memberships/")
-    }
-
-    /// returns the dynamic groups resource.
-    pub fn dynamic_groups(&self) -> DynamicGroupsApi {
-        Resource::new(self.client.clone(), "extras/dynamic-groups/")
-    }
-
-    /// returns the export templates resource.
-    pub fn export_templates(&self) -> ExportTemplatesApi {
-        Resource::new(self.client.clone(), "extras/export-templates/")
-    }
-
-    /// returns the external integrations resource.
-    pub fn external_integrations(&self) -> ExternalIntegrationsApi {
-        Resource::new(self.client.clone(), "extras/external-integrations/")
-    }
-
-    /// returns the file proxies resource.
-    pub fn file_proxies(&self) -> FileProxiesApi {
-        Resource::new(self.client.clone(), "extras/file-proxies/")
-    }
-
-    /// returns the git repositories resource.
-    pub fn git_repositories(&self) -> GitRepositoriesApi {
-        Resource::new(self.client.clone(), "extras/git-repositories/")
-    }
-
-    /// returns the graphql queries resource.
-    pub fn graphql_queries(&self) -> GraphqlQueriesApi {
-        Resource::new(self.client.clone(), "extras/graphql-queries/")
-    }
-
-    /// returns the image attachments resource.
-    pub fn image_attachments(&self) -> ImageAttachmentsApi {
-        Resource::new(self.client.clone(), "extras/image-attachments/")
-    }
-
-    /// returns the job buttons resource.
-    pub fn job_buttons(&self) -> JobButtonsApi {
-        Resource::new(self.client.clone(), "extras/job-buttons/")
-    }
-
-    /// returns the job hooks resource.
-    pub fn job_hooks(&self) -> JobHooksApi {
-        Resource::new(self.client.clone(), "extras/job-hooks/")
-    }
-
-    /// returns the job logs resource.
-    pub fn job_logs(&self) -> JobLogsApi {
-        Resource::new(self.client.clone(), "extras/job-logs/")
-    }
-
-    /// returns the job queue assignments resource.
-    pub fn job_queue_assignments(&self) -> JobQueueAssignmentsApi {
-        Resource::new(self.client.clone(), "extras/job-queue-assignments/")
-    }
-
-    /// returns the job queues resource.
-    pub fn job_queues(&self) -> JobQueuesApi {
-        Resource::new(self.client.clone(), "extras/job-queues/")
-    }
-
-    /// returns the job results resource.
-    pub fn job_results(&self) -> JobResultsApi {
-        Resource::new(self.client.clone(), "extras/job-results/")
-    }
-
-    /// returns the jobs resource.
-    pub fn jobs(&self) -> JobsApi {
-        Resource::new(self.client.clone(), "extras/jobs/")
-    }
-
-    /// returns the metadata choices resource.
-    pub fn metadata_choices(&self) -> MetadataChoicesApi {
-        Resource::new(self.client.clone(), "extras/metadata-choices/")
-    }
-
-    /// returns the metadata types resource.
-    pub fn metadata_types(&self) -> MetadataTypesApi {
-        Resource::new(self.client.clone(), "extras/metadata-types/")
-    }
-
-    /// returns the notes resource.
-    pub fn notes(&self) -> NotesApi {
-        Resource::new(self.client.clone(), "extras/notes/")
-    }
-
-    /// returns the object changes resource.
-    pub fn object_changes(&self) -> ObjectChangesApi {
-        Resource::new(self.client.clone(), "extras/object-changes/")
-    }
-
-    /// returns the object metadata resource.
-    pub fn object_metadata(&self) -> ObjectMetadataApi {
-        Resource::new(self.client.clone(), "extras/object-metadata/")
-    }
-
-    /// returns the relationship associations resource.
-    pub fn relationship_associations(&self) -> RelationshipAssociationsApi {
-        Resource::new(self.client.clone(), "extras/relationship-associations/")
-    }
-
-    /// returns the relationships resource.
-    pub fn relationships(&self) -> RelationshipsApi {
-        Resource::new(self.client.clone(), "extras/relationships/")
-    }
-
-    /// returns the roles resource.
-    pub fn roles(&self) -> RolesApi {
-        Resource::new(self.client.clone(), "extras/roles/")
-    }
-
-    /// returns the saved views resource.
-    pub fn saved_views(&self) -> SavedViewsApi {
-        Resource::new(self.client.clone(), "extras/saved-views/")
-    }
-
-    /// returns the scheduled jobs resource.
-    pub fn scheduled_jobs(&self) -> ScheduledJobsApi {
-        Resource::new(self.client.clone(), "extras/scheduled-jobs/")
-    }
-
-    /// returns the secrets groups associations resource.
-    pub fn secrets_groups_associations(&self) -> SecretsGroupsAssociationsApi {
-        Resource::new(self.client.clone(), "extras/secrets-groups-associations/")
-    }
-
-    /// returns the secrets groups resource.
-    pub fn secrets_groups(&self) -> SecretsGroupsApi {
-        Resource::new(self.client.clone(), "extras/secrets-groups/")
-    }
-
-    /// returns the secrets resource.
-    pub fn secrets(&self) -> SecretsApi {
-        Resource::new(self.client.clone(), "extras/secrets/")
-    }
-
-    /// returns the static group associations resource.
-    pub fn static_group_associations(&self) -> StaticGroupAssociationsApi {
-        Resource::new(self.client.clone(), "extras/static-group-associations/")
-    }
-
-    /// returns the statuses resource.
-    pub fn statuses(&self) -> StatusesApi {
-        Resource::new(self.client.clone(), "extras/statuses/")
-    }
-
-    /// returns the tags resource.
-    pub fn tags(&self) -> TagsApi {
-        Resource::new(self.client.clone(), "extras/tags/")
-    }
-
-    /// returns the teams resource.
-    pub fn teams(&self) -> TeamsApi {
-        Resource::new(self.client.clone(), "extras/teams/")
-    }
-
-    /// returns the user saved view associations resource.
-    pub fn user_saved_view_associations(&self) -> UserSavedViewAssociationsApi {
-        Resource::new(self.client.clone(), "extras/user-saved-view-associations/")
-    }
-
-    /// returns the webhooks resource.
-    pub fn webhooks(&self) -> WebhooksApi {
-        Resource::new(self.client.clone(), "extras/webhooks/")
     }
 
     /// download a file proxy payload by id.
@@ -447,6 +116,11 @@ impl ExtrasApi {
             let body = response.text().await.unwrap_or_default();
             Err(Error::from_response(status, body))
         }
+    }
+
+    /// list the condition presets this installation offers. they come as one list, without pages.
+    pub async fn list_condition_presets(&self) -> Result<Vec<ConditionPreset>> {
+        self.client.get("extras/condition-presets/").await
     }
 
     /// sync a git repository by id.
@@ -591,7 +265,7 @@ impl ExtrasApi {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ClientConfig;
+    use crate::{ClientConfig, Resource};
     use httpmock::{Method::GET, Method::POST, MockServer};
     use serde_json::json;
 
@@ -673,6 +347,45 @@ mod tests {
             "extras/user-saved-view-associations/",
         );
         assert_path(api.webhooks(), "extras/webhooks/");
+    }
+
+    #[cfg_attr(miri, ignore)]
+    #[tokio::test]
+    async fn condition_presets_are_a_plain_list() {
+        let server = MockServer::start();
+        let config = ClientConfig::new(server.base_url(), "token").with_max_retries(0);
+        let api = ExtrasApi::new(Client::new(config).unwrap());
+        server.mock(|when, then| {
+            when.method(GET).path("/api/extras/condition-presets/");
+            then.status(200).json_body(json!([
+                { "preset": "field_equals", "label": "Field equals", "description": "", "parameters": [], "example": null }
+            ]));
+        });
+
+        let presets = api.list_condition_presets().await.unwrap();
+        assert_eq!(presets[0].preset.as_deref(), Some("field_equals"));
+    }
+
+    /// the response's user is a short reference, not a whole user.
+    #[test]
+    fn an_approval_workflow_stage_with_a_response_decodes() {
+        let reference = |object_type: &str| {
+            json!({
+                "id": "1f0c4a2e-8d3b-4c5e-9f6a-7b8c9d0e1f2a",
+                "object_type": object_type,
+                "url": "https://nautobot.example.com/api/"
+            })
+        };
+        let stage: ApprovalWorkflowStage = serde_json::from_value(json!({
+            "approval_workflow": reference("extras.approvalworkflow"),
+            "approval_workflow_stage_definition":
+                reference("extras.approvalworkflowstagedefinition"),
+            "responses": [{ "user": reference("users.user"), "comments": "ok" }]
+        }))
+        .unwrap();
+
+        let user = stage.responses.unwrap().remove(0).user.unwrap().unwrap();
+        assert_eq!(user.object_type.as_deref(), Some("users.user"));
     }
 
     #[cfg_attr(miri, ignore)]

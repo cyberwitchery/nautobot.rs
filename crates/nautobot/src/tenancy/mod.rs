@@ -12,17 +12,14 @@
 //! ```
 
 use crate::Client;
-use crate::resource::Resource;
+use crate::resource::resources;
 
-/// TenantGroup model.
-pub type TenantGroup = crate::models::TenantGroup;
-/// Tenant model.
-pub type Tenant = crate::models::Tenant;
-
-/// resource for tenancy/tenant-groups/.
-pub type TenantGroupsApi = Resource<crate::models::TenantGroup>;
-/// resource for tenancy/tenants/.
-pub type TenantsApi = Resource<crate::models::Tenant>;
+resources! {
+    TenancyApi {
+        tenant_groups: TenantGroupsApi = "tenancy/tenant-groups/", "tenant groups", TenantGroup;
+        tenants: TenantsApi = "tenancy/tenants/", "tenants", Tenant;
+    }
+}
 
 /// api for tenancy endpoints.
 #[derive(Clone)]
@@ -34,22 +31,12 @@ impl TenancyApi {
     pub(crate) fn new(client: Client) -> Self {
         Self { client }
     }
-
-    /// returns the tenant groups resource.
-    pub fn tenant_groups(&self) -> TenantGroupsApi {
-        Resource::new(self.client.clone(), "tenancy/tenant-groups/")
-    }
-
-    /// returns the tenants resource.
-    pub fn tenants(&self) -> TenantsApi {
-        Resource::new(self.client.clone(), "tenancy/tenants/")
-    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ClientConfig;
+    use crate::{ClientConfig, Resource};
 
     fn test_client() -> Client {
         let config = ClientConfig::new("https://nautobot.example.com", "token");

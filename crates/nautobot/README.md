@@ -68,7 +68,7 @@ let response = client.extras().run_job("job-uuid", &JobInputRequest::new()).awai
 
 ## features
 
-- **typed apis**: specific helpers for dcim, ipam, extras, virtualization, and more.
+- **typed apis**: a helper for every rest collection: dcim, ipam, extras, virtualization, vpn, load balancers, and more.
 - **pagination**: built-in support for handling paginated responses.
 - **async**: built on `tokio` and `reqwest` for non-blocking i/o.
 - **openapi**: leverages `nautobot-openapi` for comprehensive schema coverage.

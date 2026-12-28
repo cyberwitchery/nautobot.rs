@@ -12,29 +12,17 @@
 //! ```
 
 use crate::Client;
-use crate::resource::Resource;
+use crate::resource::resources;
 
-/// ClusterGroup model.
-pub type ClusterGroup = crate::models::ClusterGroup;
-/// ClusterType model.
-pub type ClusterType = crate::models::ClusterType;
-/// Cluster model.
-pub type Cluster = crate::models::Cluster;
-/// VmInterface model.
-pub type VmInterface = crate::models::VmInterface;
-/// VirtualMachine model.
-pub type VirtualMachine = crate::models::VirtualMachine;
-
-/// resource for virtualization/cluster-groups/.
-pub type ClusterGroupsApi = Resource<crate::models::ClusterGroup>;
-/// resource for virtualization/cluster-types/.
-pub type ClusterTypesApi = Resource<crate::models::ClusterType>;
-/// resource for virtualization/clusters/.
-pub type ClustersApi = Resource<crate::models::Cluster>;
-/// resource for virtualization/interfaces/.
-pub type InterfacesApi = Resource<crate::models::VmInterface>;
-/// resource for virtualization/virtual-machines/.
-pub type VirtualMachinesApi = Resource<crate::models::VirtualMachine>;
+resources! {
+    VirtualizationApi {
+        cluster_groups: ClusterGroupsApi = "virtualization/cluster-groups/", "cluster groups", ClusterGroup;
+        cluster_types: ClusterTypesApi = "virtualization/cluster-types/", "cluster types", ClusterType;
+        clusters: ClustersApi = "virtualization/clusters/", "clusters", Cluster;
+        interfaces: InterfacesApi = "virtualization/interfaces/", "interfaces", VmInterface;
+        virtual_machines: VirtualMachinesApi = "virtualization/virtual-machines/", "virtual machines", VirtualMachine;
+    }
+}
 
 /// api for virtualization endpoints.
 #[derive(Clone)]
@@ -46,37 +34,12 @@ impl VirtualizationApi {
     pub(crate) fn new(client: Client) -> Self {
         Self { client }
     }
-
-    /// returns the cluster groups resource.
-    pub fn cluster_groups(&self) -> ClusterGroupsApi {
-        Resource::new(self.client.clone(), "virtualization/cluster-groups/")
-    }
-
-    /// returns the cluster types resource.
-    pub fn cluster_types(&self) -> ClusterTypesApi {
-        Resource::new(self.client.clone(), "virtualization/cluster-types/")
-    }
-
-    /// returns the clusters resource.
-    pub fn clusters(&self) -> ClustersApi {
-        Resource::new(self.client.clone(), "virtualization/clusters/")
-    }
-
-    /// returns the interfaces resource.
-    pub fn interfaces(&self) -> InterfacesApi {
-        Resource::new(self.client.clone(), "virtualization/interfaces/")
-    }
-
-    /// returns the virtual machines resource.
-    pub fn virtual_machines(&self) -> VirtualMachinesApi {
-        Resource::new(self.client.clone(), "virtualization/virtual-machines/")
-    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ClientConfig;
+    use crate::{ClientConfig, Resource};
 
     fn test_client() -> Client {
         let config = ClientConfig::new("https://nautobot.example.com", "token");

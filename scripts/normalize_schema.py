@@ -3,6 +3,7 @@
 
 usage: normalize_schema.py <schema.json> <normalized.json>
 """
+import copy
 import json
 import re
 import sys
@@ -53,6 +54,18 @@ def simplify_oneof_strings(obj: dict) -> None:
     if all(isinstance(v, dict) and v.get("type") == "string" for v in one_of):
         obj.pop("oneOf", None)
         obj["type"] = "string"
+
+def integer_content_type_ids(obj: dict) -> None:
+    """give references to a content type the integer id nautobot sends."""
+    props = obj.get("properties")
+    if not isinstance(props, dict):
+        return
+    for name, prop in props.items():
+        if not name.endswith("content_type") or not isinstance(prop, dict):
+            continue
+        ref_props = prop.get("properties")
+        if isinstance(ref_props, dict) and "oneOf" in ref_props.get("id", {}):
+            ref_props["id"] = {"type": "integer"}
 
 def collapse_oneof_uuid_or_integer(obj: dict) -> None:
     """collapse the uuid-or-integer id of nested references to the uuid."""
@@ -128,11 +141,24 @@ def hoist_shadowing_choices(schemas: dict) -> None:
                 schemas[hoisted] = value
                 props[prop] = {"$ref": f"#/components/schemas/{hoisted}"}
 
+def correct_mistyped_properties(schemas: dict) -> None:
+    """correct properties whose schema doesn't match what nautobot sends."""
+    # the server sends a short reference, not the whole user the schema names.
+    # without readOnly it shares the generated model of the other user references.
+    response = schemas["ApprovalWorkflowStageResponse"]
+    user = schemas["ApprovalWorkflow"]["properties"]["user"]
+    response["properties"]["user"] = copy.deepcopy(user)
+    response["required"] = [name for name in response["required"] if name != "user"]
+    # an ipv6 range holds up to 2^128 addresses, more than any integer format fits.
+    size = schemas["IPAddressRange"]["properties"]["size"]
+    size.update({"type": "number", "format": "double"})
+
 def normalize(obj, schemas: dict):
     if isinstance(obj, dict):
         drop_readonly_required(obj)
         drop_integer_enums(obj)
         simplify_oneof_strings(obj)
+        integer_content_type_ids(obj)
         collapse_oneof_uuid_or_integer(obj)
         collapse_oneof_blank_enum(obj, schemas)
         collapse_oneof_null_enum(obj, schemas)
@@ -155,6 +181,7 @@ def main() -> None:
         data = json.load(handle)
     schemas = data.get("components", {}).get("schemas", {})
     hoist_shadowing_choices(schemas)
+    correct_mistyped_properties(schemas)
     normalize(data, schemas)
     with open(dst, "w", encoding="utf-8") as handle:
         json.dump(data, handle, ensure_ascii=True)

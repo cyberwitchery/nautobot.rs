@@ -2,6 +2,16 @@
 
 ## [unreleased]
 
+### client
+- every collection of nautobot 3.3 has a typed accessor. new are `Client::vpn()`, `Client::load_balancers()` and `Client::data_validation()`, approval workflows with their stages and definitions, archived job logs, job results and object changes (`extras`), cable types, cables to cable terminations and device cluster assignments (`dcim`), and ip address ranges (`ipam`). `RESOURCE_PATHS` on each api lists its paths
+- `extras().list_condition_presets()` lists the condition presets, which nautobot serves without pages
+- references to a content type have an integer id, as nautobot sends it. reading a data compliance record, or a device or virtual machine whose local config context data has an owner, failed before. breaking: the type of `local_config_context_data_owner_content_type` changes
+- the user of an approval workflow stage response is a short reference, and the size of an ip address range is an `f64`, since an ipv6 range can hold more addresses than an integer type fits
+
+### cli
+- the same collections are resources: `vpn`, `load-balancers` and `data-validation` are new groups, and `extras approval-workflows`, `dcim cable-types`, `ipam ip-address-ranges` and the others are listed by `resources`
+- `extras list-condition-presets`
+
 ## [0.13.0] - 2026-12-28
 
 ### ci

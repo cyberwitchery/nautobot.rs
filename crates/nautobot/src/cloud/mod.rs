@@ -12,33 +12,18 @@
 //! ```
 
 use crate::Client;
-use crate::resource::Resource;
+use crate::resource::resources;
 
-/// CloudAccount model.
-pub type CloudAccount = crate::models::CloudAccount;
-/// CloudNetworkPrefixAssignment model.
-pub type CloudNetworkPrefixAssignment = crate::models::CloudNetworkPrefixAssignment;
-/// CloudNetwork model.
-pub type CloudNetwork = crate::models::CloudNetwork;
-/// CloudResourceType model.
-pub type CloudResourceType = crate::models::CloudResourceType;
-/// CloudServiceNetworkAssignment model.
-pub type CloudServiceNetworkAssignment = crate::models::CloudServiceNetworkAssignment;
-/// CloudService model.
-pub type CloudService = crate::models::CloudService;
-
-/// resource for cloud/cloud-accounts/.
-pub type CloudAccountsApi = Resource<crate::models::CloudAccount>;
-/// resource for cloud/cloud-network-prefix-assignments/.
-pub type CloudNetworkPrefixAssignmentsApi = Resource<crate::models::CloudNetworkPrefixAssignment>;
-/// resource for cloud/cloud-networks/.
-pub type CloudNetworksApi = Resource<crate::models::CloudNetwork>;
-/// resource for cloud/cloud-resource-types/.
-pub type CloudResourceTypesApi = Resource<crate::models::CloudResourceType>;
-/// resource for cloud/cloud-service-network-assignments/.
-pub type CloudServiceNetworkAssignmentsApi = Resource<crate::models::CloudServiceNetworkAssignment>;
-/// resource for cloud/cloud-services/.
-pub type CloudServicesApi = Resource<crate::models::CloudService>;
+resources! {
+    CloudApi {
+        cloud_accounts: CloudAccountsApi = "cloud/cloud-accounts/", "cloud accounts", CloudAccount;
+        cloud_network_prefix_assignments: CloudNetworkPrefixAssignmentsApi = "cloud/cloud-network-prefix-assignments/", "cloud network prefix assignments", CloudNetworkPrefixAssignment;
+        cloud_networks: CloudNetworksApi = "cloud/cloud-networks/", "cloud networks", CloudNetwork;
+        cloud_resource_types: CloudResourceTypesApi = "cloud/cloud-resource-types/", "cloud resource types", CloudResourceType;
+        cloud_service_network_assignments: CloudServiceNetworkAssignmentsApi = "cloud/cloud-service-network-assignments/", "cloud service network assignments", CloudServiceNetworkAssignment;
+        cloud_services: CloudServicesApi = "cloud/cloud-services/", "cloud services", CloudService;
+    }
+}
 
 /// api for cloud endpoints.
 #[derive(Clone)]
@@ -49,42 +34,6 @@ pub struct CloudApi {
 impl CloudApi {
     pub(crate) fn new(client: Client) -> Self {
         Self { client }
-    }
-
-    /// returns the cloud accounts resource.
-    pub fn cloud_accounts(&self) -> CloudAccountsApi {
-        Resource::new(self.client.clone(), "cloud/cloud-accounts/")
-    }
-
-    /// returns the cloud network prefix assignments resource.
-    pub fn cloud_network_prefix_assignments(&self) -> CloudNetworkPrefixAssignmentsApi {
-        Resource::new(
-            self.client.clone(),
-            "cloud/cloud-network-prefix-assignments/",
-        )
-    }
-
-    /// returns the cloud networks resource.
-    pub fn cloud_networks(&self) -> CloudNetworksApi {
-        Resource::new(self.client.clone(), "cloud/cloud-networks/")
-    }
-
-    /// returns the cloud resource types resource.
-    pub fn cloud_resource_types(&self) -> CloudResourceTypesApi {
-        Resource::new(self.client.clone(), "cloud/cloud-resource-types/")
-    }
-
-    /// returns the cloud service network assignments resource.
-    pub fn cloud_service_network_assignments(&self) -> CloudServiceNetworkAssignmentsApi {
-        Resource::new(
-            self.client.clone(),
-            "cloud/cloud-service-network-assignments/",
-        )
-    }
-
-    /// returns the cloud services resource.
-    pub fn cloud_services(&self) -> CloudServicesApi {
-        Resource::new(self.client.clone(), "cloud/cloud-services/")
     }
 }
 

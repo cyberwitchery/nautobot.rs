@@ -2,16 +2,16 @@ use reqwest::Method;
 use serde_json::{Value, json};
 
 use super::commands::{
-    CircuitsCommand, CloudCommand, Commands, CoreCommand, DcimCommand, ExtrasCommand, IpamCommand,
-    JsonInput, ResourceCommand, TenancyCommand, UiCommand, UsersCommand, VirtualizationCommand,
-    WirelessCommand,
+    CircuitsCommand, CloudCommand, Commands, CoreCommand, DataValidationCommand, DcimCommand,
+    ExtrasCommand, IpamCommand, JsonInput, LoadBalancersCommand, ResourceCommand, TenancyCommand,
+    UiCommand, UsersCommand, VirtualizationCommand, VpnCommand, WirelessCommand,
 };
 use super::handlers::handle_resource_group;
 use super::output::{OutputConfig, print_dry_run, print_output};
 use super::resources::{
-    CIRCUITS_RESOURCES, CLOUD_RESOURCES, DCIM_RESOURCES, EXTRAS_RESOURCES, IPAM_RESOURCES,
-    ResourceEntry, TENANCY_RESOURCES, USERS_RESOURCES, VIRTUALIZATION_RESOURCES,
-    WIRELESS_RESOURCES, print_resources,
+    CIRCUITS_RESOURCES, CLOUD_RESOURCES, DATA_VALIDATION_RESOURCES, DCIM_RESOURCES,
+    EXTRAS_RESOURCES, IPAM_RESOURCES, LOAD_BALANCERS_RESOURCES, TENANCY_RESOURCES, USERS_RESOURCES,
+    VIRTUALIZATION_RESOURCES, VPN_RESOURCES, WIRELESS_RESOURCES, print_resources,
 };
 use super::util::{
     append_query, build_schema_path, load_graphql_query, load_graphql_vars, load_json,
@@ -50,7 +50,7 @@ async fn resource(
     client: &impl ApiClient,
     output: &OutputConfig,
     app: &str,
-    table: &[ResourceEntry],
+    table: &[&'static str],
     args: &[String],
 ) -> DispatchResult {
     let ResourceCommand { resource, action } = ResourceCommand::try_parse_for(app, args)?;
@@ -89,8 +89,19 @@ pub(crate) async fn dispatch(
             let table = VIRTUALIZATION_RESOURCES;
             resource(client, output, "virtualization", table, &args).await?
         }
+        Commands::Vpn(VpnCommand::Resource(args)) => {
+            resource(client, output, "vpn", VPN_RESOURCES, &args).await?
+        }
         Commands::Wireless(WirelessCommand::Resource(args)) => {
             resource(client, output, "wireless", WIRELESS_RESOURCES, &args).await?
+        }
+        Commands::LoadBalancers(LoadBalancersCommand::Resource(args)) => {
+            let table = LOAD_BALANCERS_RESOURCES;
+            resource(client, output, "load-balancers", table, &args).await?
+        }
+        Commands::DataValidation(DataValidationCommand::Resource(args)) => {
+            let table = DATA_VALIDATION_RESOURCES;
+            resource(client, output, "data-validation", table, &args).await?
         }
         Commands::Status => {
             let value = client
@@ -259,6 +270,7 @@ async fn extras(
     command: ExtrasCommand,
 ) -> DispatchResult {
     let request = match command {
+        ExtrasCommand::ListConditionPresets => get("extras/condition-presets/".to_string(), &[])?,
         ExtrasCommand::SyncGitRepository { id } => {
             post_empty(format!("extras/git-repositories/{}/sync/", id))
         }
@@ -435,6 +447,12 @@ mod tests {
                 None,
             ),
             (
+                "extras list-condition-presets",
+                Method::GET,
+                "extras/condition-presets/",
+                None,
+            ),
+            (
                 "extras sync-git-repository g1",
                 Method::POST,
                 "extras/git-repositories/g1/sync/",
@@ -572,6 +590,24 @@ mod tests {
                 "tenancy tenants list --query name=a",
                 Method::GET,
                 "tenancy/tenants/?name=a",
+                None,
+            ),
+            (
+                "vpn vpn-tunnels list",
+                Method::GET,
+                "vpn/vpn-tunnels/",
+                None,
+            ),
+            (
+                "load-balancers virtual-servers list",
+                Method::GET,
+                "load-balancers/virtual-servers/",
+                None,
+            ),
+            (
+                "data-validation regex-rules list",
+                Method::GET,
+                "data-validation/regex-rules/",
                 None,
             ),
             (

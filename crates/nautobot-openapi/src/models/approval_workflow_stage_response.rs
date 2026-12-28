@@ -19,8 +19,13 @@ pub struct ApprovalWorkflowStageResponse {
     /// Human friendly display value
     #[serde(rename = "display", skip_serializing_if = "Option::is_none")]
     pub display: Option<String>,
-    #[serde(rename = "user", skip_serializing_if = "Option::is_none")]
-    pub user: Option<Box<crate::models::User>>,
+    #[serde(
+        rename = "user",
+        default,
+        with = "::serde_with::rust::double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub user: Option<Option<Box<crate::models::ApprovalWorkflowUser>>>,
     /// User comments to explain the decision that he/she made
     #[serde(rename = "comments", skip_serializing_if = "Option::is_none")]
     pub comments: Option<String>,

@@ -274,6 +274,8 @@ pub(crate) async fn fetch(client: &Client) -> Result<ObjectTypeIndex> {
 mod tests {
     use super::*;
     use serde_json::json;
+    use std::collections::BTreeSet;
+    use std::path::Path;
 
     fn list(serializer: &str, writable: bool) -> serde_json::Value {
         let get = json!({"responses": {"200": {"content": {"application/json": {
@@ -383,6 +385,52 @@ mod tests {
 
         assert_eq!(route(&index, "dcim.widget"), None);
         assert!(index.by_name.contains_key("dcim.widget"));
+    }
+
+    #[cfg_attr(miri, ignore)]
+    #[test]
+    fn every_list_in_the_schema_has_a_resource_of_its_model() {
+        let scripts = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scripts");
+        // the published crate comes without the schema
+        if !scripts.is_dir() {
+            return;
+        }
+        let schema = std::fs::read(scripts.join("openapi-schema.json")).unwrap();
+        let schema: OpenApi = serde_json::from_slice(&schema).unwrap();
+        let lists: BTreeSet<_> = schema
+            .paths
+            .iter()
+            .filter(|(path, _)| !path.contains('{'))
+            .filter_map(|(path, item)| {
+                let model = item.listed_serializer()?.to_lowercase();
+                Some((path.trim_start_matches('/'), model))
+            })
+            .collect();
+        let resources: BTreeSet<_> = [
+            crate::circuits::CircuitsApi::RESOURCE_MODELS,
+            crate::cloud::CloudApi::RESOURCE_MODELS,
+            crate::data_validation::DataValidationApi::RESOURCE_MODELS,
+            crate::dcim::DcimApi::RESOURCE_MODELS,
+            crate::extras::ExtrasApi::RESOURCE_MODELS,
+            crate::ipam::IpamApi::RESOURCE_MODELS,
+            crate::load_balancers::LoadBalancersApi::RESOURCE_MODELS,
+            crate::tenancy::TenancyApi::RESOURCE_MODELS,
+            crate::users::UsersApi::RESOURCE_MODELS,
+            crate::virtualization::VirtualizationApi::RESOURCE_MODELS,
+            crate::vpn::VpnApi::RESOURCE_MODELS,
+            crate::wireless::WirelessApi::RESOURCE_MODELS,
+        ]
+        .concat()
+        .into_iter()
+        .map(|(path, model)| (path, model.to_lowercase()))
+        .collect();
+
+        let missing: Vec<_> = lists.difference(&resources).collect();
+        let unknown: Vec<_> = resources.difference(&lists).collect();
+        assert!(
+            missing.is_empty() && unknown.is_empty(),
+            "lists without a resource: {missing:#?}\nresources without a list: {unknown:#?}"
+        );
     }
 
     #[test]

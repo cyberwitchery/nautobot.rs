@@ -38,7 +38,7 @@ pub struct BulkWritableDataComplianceRequest {
     #[serde(rename = "message", skip_serializing_if = "Option::is_none")]
     pub message: Option<String>,
     #[serde(rename = "content_type")]
-    pub content_type: Box<crate::models::ArchivedJobLogEntryJobResult>,
+    pub content_type: Box<crate::models::BulkWritableDataComplianceRequestContentType>,
     /// Custom field data for this object, keyed by each applicable Custom Field's `key`. Value types vary with the custom field's type (text, integer, boolean, date, URL, JSON, select, multi-select); undefined values are `null`. On write, the payload is merged with existing values (PATCH-style: keys omitted from the payload are left untouched), and keys that do not correspond to a defined custom field are ignored.
     #[serde(rename = "custom_fields", skip_serializing_if = "Option::is_none")]
     pub custom_fields: Option<::std::collections::HashMap<String, serde_json::Value>>,
@@ -58,7 +58,7 @@ impl BulkWritableDataComplianceRequest {
         compliance_class_name: String,
         object_id: uuid::Uuid,
         valid: bool,
-        content_type: crate::models::ArchivedJobLogEntryJobResult,
+        content_type: crate::models::BulkWritableDataComplianceRequestContentType,
     ) -> BulkWritableDataComplianceRequest {
         BulkWritableDataComplianceRequest {
             id,

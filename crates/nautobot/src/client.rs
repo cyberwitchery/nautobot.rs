@@ -4,11 +4,13 @@ use crate::circuits::CircuitsApi;
 use crate::cloud::CloudApi;
 use crate::config::ClientConfig;
 use crate::core::CoreApi;
+use crate::data_validation::DataValidationApi;
 use crate::dcim::DcimApi;
 use crate::error::{Error, Result};
 use crate::extras::ExtrasApi;
 use crate::graphql::GraphqlApi;
 use crate::ipam::IpamApi;
+use crate::load_balancers::LoadBalancersApi;
 use crate::metrics::MetricsApi;
 use crate::object_types::{self, ObjectTypeIndex, ObjectTypes};
 use crate::resource::Resource;
@@ -17,6 +19,7 @@ use crate::tenancy::TenancyApi;
 use crate::ui::UiApi;
 use crate::users::UsersApi;
 use crate::virtualization::VirtualizationApi;
+use crate::vpn::VpnApi;
 use crate::wireless::WirelessApi;
 use reqwest::header::{AUTHORIZATION, CONTENT_TYPE, HeaderMap, HeaderValue, USER_AGENT};
 use reqwest::{Method, StatusCode};
@@ -156,6 +159,11 @@ impl Client {
         CoreApi::new(self.clone())
     }
 
+    /// access data validation api endpoints
+    pub fn data_validation(&self) -> DataValidationApi {
+        DataValidationApi::new(self.clone())
+    }
+
     /// access extras api endpoints
     pub fn extras(&self) -> ExtrasApi {
         ExtrasApi::new(self.clone())
@@ -169,6 +177,11 @@ impl Client {
     /// access ipam (IP Address Management) api endpoints
     pub fn ipam(&self) -> IpamApi {
         IpamApi::new(self.clone())
+    }
+
+    /// access load balancer api endpoints
+    pub fn load_balancers(&self) -> LoadBalancersApi {
+        LoadBalancersApi::new(self.clone())
     }
 
     /// access metrics endpoint
@@ -199,6 +212,11 @@ impl Client {
     /// access virtualization api endpoints
     pub fn virtualization(&self) -> VirtualizationApi {
         VirtualizationApi::new(self.clone())
+    }
+
+    /// access vpn api endpoints
+    pub fn vpn(&self) -> VpnApi {
+        VpnApi::new(self.clone())
     }
 
     /// access wireless api endpoints

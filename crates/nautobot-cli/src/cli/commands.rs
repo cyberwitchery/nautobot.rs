@@ -82,7 +82,7 @@ pub(crate) enum Commands {
     },
     /// list resources by group (or all resources)
     Resources {
-        /// resource group name (dcim, ipam, circuits, cloud, tenancy, extras, users, virtualization, wireless)
+        /// resource group name (dcim, ipam, circuits, cloud, tenancy, extras, users, virtualization, vpn, wireless, load-balancers, data-validation)
         group: Option<String>,
     },
     /// DCIM resources (devices, racks, interfaces, ...)
@@ -112,9 +112,18 @@ pub(crate) enum Commands {
     /// Virtualization resources (clusters, vms, ...)
     #[command(subcommand, after_help = RESOURCE_HELP)]
     Virtualization(VirtualizationCommand),
+    /// VPN resources (profiles, tunnels, policies, ...)
+    #[command(subcommand, after_help = RESOURCE_HELP)]
+    Vpn(VpnCommand),
     /// Wireless resources (profiles, networks, ...)
     #[command(subcommand, after_help = RESOURCE_HELP)]
     Wireless(WirelessCommand),
+    /// Load balancer resources (virtual servers, pools, ...)
+    #[command(subcommand, after_help = RESOURCE_HELP)]
+    LoadBalancers(LoadBalancersCommand),
+    /// Data validation resources (rules, compliance results)
+    #[command(subcommand, after_help = RESOURCE_HELP)]
+    DataValidation(DataValidationCommand),
     /// UI endpoints (jinja template rendering)
     #[command(subcommand)]
     Ui(UiCommand),
@@ -168,7 +177,14 @@ impl Commands {
             Commands::Virtualization(VirtualizationCommand::Resource(args)) => {
                 Some(("virtualization", args))
             }
+            Commands::Vpn(VpnCommand::Resource(args)) => Some(("vpn", args)),
             Commands::Wireless(WirelessCommand::Resource(args)) => Some(("wireless", args)),
+            Commands::LoadBalancers(LoadBalancersCommand::Resource(args)) => {
+                Some(("load-balancers", args))
+            }
+            Commands::DataValidation(DataValidationCommand::Resource(args)) => {
+                Some(("data-validation", args))
+            }
             _ => None,
         }
     }
@@ -311,6 +327,8 @@ pub(crate) enum TenancyCommand {
 
 #[derive(Subcommand)]
 pub(crate) enum ExtrasCommand {
+    /// list the condition presets this installation offers
+    ListConditionPresets,
     /// sync a git repository
     SyncGitRepository { id: String },
     /// run a saved graphql query
@@ -389,7 +407,25 @@ pub(crate) enum VirtualizationCommand {
 }
 
 #[derive(Subcommand)]
+pub(crate) enum VpnCommand {
+    #[command(external_subcommand)]
+    Resource(Vec<String>),
+}
+
+#[derive(Subcommand)]
 pub(crate) enum WirelessCommand {
+    #[command(external_subcommand)]
+    Resource(Vec<String>),
+}
+
+#[derive(Subcommand)]
+pub(crate) enum LoadBalancersCommand {
+    #[command(external_subcommand)]
+    Resource(Vec<String>),
+}
+
+#[derive(Subcommand)]
+pub(crate) enum DataValidationCommand {
     #[command(external_subcommand)]
     Resource(Vec<String>),
 }
@@ -478,9 +514,10 @@ pub(crate) struct GraphqlInput {
 mod tests {
     use super::*;
     use crate::cli::resources::{
-        CIRCUITS_RESOURCES, CLOUD_RESOURCES, DCIM_RESOURCES, EXTRAS_RESOURCES, IPAM_RESOURCES,
-        ResourceEntry, TENANCY_RESOURCES, USERS_RESOURCES, VIRTUALIZATION_RESOURCES,
-        WIRELESS_RESOURCES, find_resource_path,
+        CIRCUITS_RESOURCES, CLOUD_RESOURCES, DATA_VALIDATION_RESOURCES, DCIM_RESOURCES,
+        EXTRAS_RESOURCES, IPAM_RESOURCES, LOAD_BALANCERS_RESOURCES, TENANCY_RESOURCES,
+        USERS_RESOURCES, VIRTUALIZATION_RESOURCES, VPN_RESOURCES, WIRELESS_RESOURCES,
+        find_resource_path, resource_name,
     };
     use clap::error::ErrorKind;
 
@@ -499,7 +536,7 @@ mod tests {
         Cli::command().debug_assert();
     }
 
-    const APPS: [(&str, &[ResourceEntry]); 9] = [
+    const APPS: [(&str, &[&str]); 12] = [
         ("dcim", DCIM_RESOURCES),
         ("ipam", IPAM_RESOURCES),
         ("circuits", CIRCUITS_RESOURCES),
@@ -508,27 +545,29 @@ mod tests {
         ("extras", EXTRAS_RESOURCES),
         ("users", USERS_RESOURCES),
         ("virtualization", VIRTUALIZATION_RESOURCES),
+        ("vpn", VPN_RESOURCES),
         ("wireless", WIRELESS_RESOURCES),
+        ("load-balancers", LOAD_BALANCERS_RESOURCES),
+        ("data-validation", DATA_VALIDATION_RESOURCES),
     ];
 
     #[test]
     fn every_table_resource_parses_as_a_resource_command() {
         for (app, table) in APPS {
-            for entry in table {
-                let (parsed_app, list) = resource(&[app, entry.name, "list"]);
-                assert_eq!(parsed_app, app, "{app} {}", entry.name);
-                assert_eq!(find_resource_path(table, &list.resource), Some(entry.path));
+            for &path in table {
+                let name = resource_name(path);
+                let (parsed_app, list) = resource(&[app, name, "list"]);
+                assert_eq!(parsed_app, app, "{app} {name}");
+                assert_eq!(find_resource_path(table, &list.resource), Some(path));
                 assert!(
                     matches!(&list.action, ResourceAction::List { query } if query.is_empty()),
-                    "{app} {} list",
-                    entry.name
+                    "{app} {name} list"
                 );
-                let (_, get) = resource(&[app, entry.name, "get", "1"]);
-                assert_eq!(find_resource_path(table, &get.resource), Some(entry.path));
+                let (_, get) = resource(&[app, name, "get", "1"]);
+                assert_eq!(find_resource_path(table, &get.resource), Some(path));
                 assert!(
                     matches!(&get.action, ResourceAction::Get { id } if id == "1"),
-                    "{app} {} get 1",
-                    entry.name
+                    "{app} {name} get 1"
                 );
             }
         }

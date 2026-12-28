@@ -102,8 +102,9 @@ pub struct Device {
         with = "::serde_with::rust::double_option",
         skip_serializing_if = "Option::is_none"
     )]
-    pub local_config_context_data_owner_content_type:
-        Option<Option<Box<crate::models::ApprovalWorkflowUser>>>,
+    pub local_config_context_data_owner_content_type: Option<
+        Option<Box<crate::models::BulkWritableDeviceRequestLocalConfigContextDataOwnerContentType>>,
+    >,
     #[serde(rename = "device_type")]
     pub device_type: Box<crate::models::ArchivedJobLogEntryJobResult>,
     #[serde(rename = "status")]

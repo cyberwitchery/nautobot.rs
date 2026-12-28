@@ -30,7 +30,7 @@ pub struct IpAddressRange {
     #[serde(rename = "end_address")]
     pub end_address: String,
     #[serde(rename = "size", skip_serializing_if = "Option::is_none")]
-    pub size: Option<i32>,
+    pub size: Option<f64>,
     /// Name of the IP Address Range
     #[serde(rename = "name", skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
