@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "API Documentation",
-    "version": "3.3.0 (3.3)",
+    "version": "3.3.2 (3.3)",
     "description": "Source of truth and network automation platform",
     "license": {
       "name": "Apache v2 License"
@@ -320841,13 +320841,13 @@
           "RUNNING",
           "NOT RUNNING",
           "UNKNOWN",
-          "RETRY",
-          "STARTED",
-          "FAILURE",
+          "RECEIVED",
           "REVOKED",
           "SUCCESS",
-          "RECEIVED",
-          "PENDING"
+          "RETRY",
+          "PENDING",
+          "FAILURE",
+          "STARTED"
         ],
         "type": "string"
       },

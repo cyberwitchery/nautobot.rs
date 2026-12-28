@@ -176,7 +176,7 @@ nautobot-cli graphql --query-file ./query.graphql --vars '{"limit":5}'
 nautobot-cli metrics
 ```
 
-this requests `/api/metrics/`, which nautobot 3.3.0 does not serve, so it gets a 404. nautobot serves prometheus metrics only at the root `/metrics/`, and only with `NAUTOBOT_METRICS_ENABLED`; `raw` cannot return them either, since it parses every response as json.
+this requests `/api/metrics/`, which nautobot 3.3.2 does not serve, so it gets a 404. nautobot serves prometheus metrics only at the root `/metrics/`, and only with `NAUTOBOT_METRICS_ENABLED`; `raw` cannot return them either, since it parses every response as json.
 
 ## special endpoints
 
