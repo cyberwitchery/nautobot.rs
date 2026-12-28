@@ -12,6 +12,12 @@
 - the same collections are resources: `vpn`, `load-balancers` and `data-validation` are new groups, and `extras approval-workflows`, `dcim cable-types`, `ipam ip-address-ranges` and the others are listed by `resources`
 - `extras list-condition-presets`
 
+### ci
+- bump integration CI from Nautobot 3.3.0 to 3.3.2 (closes #121)
+
+### openapi
+- regenerate bindings from Nautobot 3.3.2. its schema only lists the job result states in another order, so there are no api changes
+
 ## [0.13.0] - 2026-12-28
 
 ### ci

@@ -389,7 +389,7 @@ println!("{}", rendered.rendered_template.unwrap_or_default());
 
 ### metrics
 
-`client.metrics().metrics()` requests `/api/metrics/`, which nautobot 3.3.0 does not serve, so it fails with a 404. nautobot serves prometheus metrics only at the root `/metrics/`, and only with `NAUTOBOT_METRICS_ENABLED`.
+`client.metrics().metrics()` requests `/api/metrics/`, which nautobot 3.3.2 does not serve, so it fails with a 404. nautobot serves prometheus metrics only at the root `/metrics/`, and only with `NAUTOBOT_METRICS_ENABLED`.
 
 ### extras jobs
 

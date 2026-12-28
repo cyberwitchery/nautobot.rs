@@ -6,7 +6,7 @@ series is inferred from the absence of breaking api changes in that range.
 
 | nautobot.rs   | nautobot | notes                                        |
 |---------------|----------|----------------------------------------------|
-| main          | 3.3.x    | CI pinned to 3.3.0                           |
+| main          | 3.3.x    | CI pinned to 3.3.2                           |
 | 0.13.0        | 3.3.x    | CI pinned to 3.3.0                           |
 | 0.12.0        | 3.2.x    | CI pinned to 3.2.8                           |
 | 0.11.0        | 3.2.x    | CI pinned to 3.2.8                           |
