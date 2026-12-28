@@ -142,6 +142,22 @@ mod tests {
     use httpmock::{Method::GET, Method::POST, MockServer};
     use serde_json::json;
 
+    /// a /64 holds 2^64 addresses, one more than a u64 fits.
+    #[test]
+    fn an_ip_address_range_over_a_whole_64_decodes() {
+        let range: IpAddressRange = serde_json::from_str(
+            r#"{
+                "start_address": "2001:db8::/64",
+                "end_address": "2001:db8::ffff:ffff:ffff:ffff/64",
+                "size": 18446744073709551616,
+                "status": {}
+            }"#,
+        )
+        .unwrap();
+
+        assert_eq!(range.size, Some(2f64.powi(64)));
+    }
+
     #[cfg_attr(miri, ignore)]
     #[tokio::test]
     async fn ipam_available_resources_hit_expected_paths() {

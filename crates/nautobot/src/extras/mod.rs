@@ -17,6 +17,8 @@ use crate::pagination::Page;
 use crate::query::QueryBuilder;
 use crate::resource::resources;
 
+/// ConditionPreset model.
+pub type ConditionPreset = crate::models::ConditionPreset;
 /// GitRepositorySyncResponse model.
 pub type GitRepositorySyncResponse = crate::models::GitRepositorySyncResponse;
 /// GraphQlQueryInputRequest model.
@@ -114,6 +116,11 @@ impl ExtrasApi {
             let body = response.text().await.unwrap_or_default();
             Err(Error::from_response(status, body))
         }
+    }
+
+    /// list the condition presets this installation offers. they come as one list, without pages.
+    pub async fn list_condition_presets(&self) -> Result<Vec<ConditionPreset>> {
+        self.client.get("extras/condition-presets/").await
     }
 
     /// sync a git repository by id.
@@ -340,6 +347,45 @@ mod tests {
             "extras/user-saved-view-associations/",
         );
         assert_path(api.webhooks(), "extras/webhooks/");
+    }
+
+    #[cfg_attr(miri, ignore)]
+    #[tokio::test]
+    async fn condition_presets_are_a_plain_list() {
+        let server = MockServer::start();
+        let config = ClientConfig::new(server.base_url(), "token").with_max_retries(0);
+        let api = ExtrasApi::new(Client::new(config).unwrap());
+        server.mock(|when, then| {
+            when.method(GET).path("/api/extras/condition-presets/");
+            then.status(200).json_body(json!([
+                { "preset": "field_equals", "label": "Field equals", "description": "", "parameters": [], "example": null }
+            ]));
+        });
+
+        let presets = api.list_condition_presets().await.unwrap();
+        assert_eq!(presets[0].preset.as_deref(), Some("field_equals"));
+    }
+
+    /// the response's user is a short reference, not a whole user.
+    #[test]
+    fn an_approval_workflow_stage_with_a_response_decodes() {
+        let reference = |object_type: &str| {
+            json!({
+                "id": "1f0c4a2e-8d3b-4c5e-9f6a-7b8c9d0e1f2a",
+                "object_type": object_type,
+                "url": "https://nautobot.example.com/api/"
+            })
+        };
+        let stage: ApprovalWorkflowStage = serde_json::from_value(json!({
+            "approval_workflow": reference("extras.approvalworkflow"),
+            "approval_workflow_stage_definition":
+                reference("extras.approvalworkflowstagedefinition"),
+            "responses": [{ "user": reference("users.user"), "comments": "ok" }]
+        }))
+        .unwrap();
+
+        let user = stage.responses.unwrap().remove(0).user.unwrap().unwrap();
+        assert_eq!(user.object_type.as_deref(), Some("users.user"));
     }
 
     #[cfg_attr(miri, ignore)]

@@ -35,3 +35,27 @@ impl DataValidationApi {
         Self { client }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    /// content types are referenced by an integer id.
+    #[test]
+    fn data_compliance_decodes() {
+        let record: DataCompliance = serde_json::from_value(json!({
+            "compliance_class_name": "DeviceRules",
+            "object_id": "1f0c4a2e-8d3b-4c5e-9f6a-7b8c9d0e1f2a",
+            "valid": false,
+            "content_type": {
+                "id": 13,
+                "object_type": "contenttypes.contenttype",
+                "url": "https://nautobot.example.com/api/extras/content-types/13/"
+            }
+        }))
+        .unwrap();
+
+        assert_eq!(record.content_type.id, Some(13));
+    }
+}

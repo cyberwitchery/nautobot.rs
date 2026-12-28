@@ -67,8 +67,9 @@ pub struct BulkWritableVirtualMachineRequest {
         with = "::serde_with::rust::double_option",
         skip_serializing_if = "Option::is_none"
     )]
-    pub local_config_context_data_owner_content_type:
-        Option<Option<Box<crate::models::ApprovalWorkflowUser>>>,
+    pub local_config_context_data_owner_content_type: Option<
+        Option<Box<crate::models::BulkWritableDeviceRequestLocalConfigContextDataOwnerContentType>>,
+    >,
     #[serde(rename = "cluster")]
     pub cluster: Box<crate::models::ArchivedJobLogEntryJobResult>,
     #[serde(

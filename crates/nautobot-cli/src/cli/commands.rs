@@ -327,6 +327,8 @@ pub(crate) enum TenancyCommand {
 
 #[derive(Subcommand)]
 pub(crate) enum ExtrasCommand {
+    /// list the condition presets this installation offers
+    ListConditionPresets,
     /// sync a git repository
     SyncGitRepository { id: String },
     /// run a saved graphql query

@@ -61,6 +61,9 @@ first, across `components.schemas`:
   file would overwrite a schema's (`model_file` mirrors the generator's file naming) moves
   into its own `<Schema>_<prop>_choice` schema, e.g. `Cable.type` becomes `CableTypeChoice`
   instead of replacing `CableType`
+- `correct_mistyped_properties`: `ApprovalWorkflowStageResponse.user` becomes the short
+  reference nautobot sends instead of a whole `User`, and `IPAddressRange.size` a double,
+  because an ipv6 range can hold more addresses than an integer type fits
 
 then on every object in the document, in this order, before descending into it (the
 `oneOf` rules collapse shapes the generator would emit as empty structs):
@@ -70,6 +73,8 @@ then on every object in the document, in this order, before descending into it (
 - `drop_integer_enums`: an integer schema whose `enum` holds only integers loses `enum`
   and `x-spec-enum-id`, so it is generated as a plain integer
 - `simplify_oneof_strings`: a `oneOf` whose branches are all strings becomes a plain string
+- `integer_content_type_ids`: the id of a reference named `*content_type` becomes an integer,
+  since content types are the references without a uuid
 - `collapse_oneof_uuid_or_integer`: a `oneOf` of a uuid string and an integer, the id of a
   nested reference, becomes the uuid
 - `collapse_oneof_blank_enum`: a `oneOf` of a string enum `$ref` and `BlankEnum` becomes

@@ -205,6 +205,7 @@ nautobot-cli dcim trace-power-outlet <uuid>
 nautobot-cli dcim trace-power-feed <uuid>
 
 # extras
+nautobot-cli extras list-condition-presets
 nautobot-cli extras sync-git-repository <uuid>
 nautobot-cli extras run-graphql-query <uuid> --json '{"variables":{}}'
 nautobot-cli extras list-job-result-logs <uuid>

@@ -270,6 +270,7 @@ async fn extras(
     command: ExtrasCommand,
 ) -> DispatchResult {
     let request = match command {
+        ExtrasCommand::ListConditionPresets => get("extras/condition-presets/".to_string(), &[])?,
         ExtrasCommand::SyncGitRepository { id } => {
             post_empty(format!("extras/git-repositories/{}/sync/", id))
         }
@@ -446,6 +447,12 @@ mod tests {
                 None,
             ),
             (
+                "extras list-condition-presets",
+                Method::GET,
+                "extras/condition-presets/",
+                None,
+            ),
+            (
                 "extras sync-git-repository g1",
                 Method::POST,
                 "extras/git-repositories/g1/sync/",
@@ -583,6 +590,24 @@ mod tests {
                 "tenancy tenants list --query name=a",
                 Method::GET,
                 "tenancy/tenants/?name=a",
+                None,
+            ),
+            (
+                "vpn vpn-tunnels list",
+                Method::GET,
+                "vpn/vpn-tunnels/",
+                None,
+            ),
+            (
+                "load-balancers virtual-servers list",
+                Method::GET,
+                "load-balancers/virtual-servers/",
+                None,
+            ),
+            (
+                "data-validation regex-rules list",
+                Method::GET,
+                "data-validation/regex-rules/",
                 None,
             ),
             (

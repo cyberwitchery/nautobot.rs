@@ -93,8 +93,9 @@ pub struct PatchedWritableDeviceRequest {
         with = "::serde_with::rust::double_option",
         skip_serializing_if = "Option::is_none"
     )]
-    pub local_config_context_data_owner_content_type:
-        Option<Option<Box<crate::models::ApprovalWorkflowUser>>>,
+    pub local_config_context_data_owner_content_type: Option<
+        Option<Box<crate::models::BulkWritableDeviceRequestLocalConfigContextDataOwnerContentType>>,
+    >,
     #[serde(rename = "device_type", skip_serializing_if = "Option::is_none")]
     pub device_type: Option<Box<crate::models::ArchivedJobLogEntryJobResult>>,
     #[serde(rename = "status", skip_serializing_if = "Option::is_none")]
