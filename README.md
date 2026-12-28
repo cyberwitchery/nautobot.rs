@@ -14,7 +14,7 @@ add to `Cargo.toml`:
 
 ```toml
 [dependencies]
-nautobot = "0.12"
+nautobot = "0.13"
 tokio = { version = "1.0", features = ["full"] }
 ```
 

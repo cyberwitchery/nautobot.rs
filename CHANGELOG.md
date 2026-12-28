@@ -2,6 +2,8 @@
 
 ## [unreleased]
 
+## [0.13.0] - 2026-12-28
+
 ### ci
 - bump integration CI from Nautobot 3.2.8 to 3.3.0 (closes #93)
 
@@ -285,6 +287,7 @@
 - cli with initial set of commands
 - openapi generation infrastructure
 
+[0.13.0]: https://github.com/cyberwitchery/nautobot.rs/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/cyberwitchery/nautobot.rs/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/cyberwitchery/nautobot.rs/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/cyberwitchery/nautobot.rs/compare/v0.9.1...v0.10.0
